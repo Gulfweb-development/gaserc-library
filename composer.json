@@ -19,7 +19,8 @@
         "filament/spatie-laravel-settings-plugin": "^5.0",
         "jacobtims/filament-logger": "^1.2",
         "laravel/framework": "^13.0",
-        "laravel/tinker": "^3.0"
+        "laravel/tinker": "^3.0",
+        "nnjeim/world": "^2.0"
     },
     "require-dev": {
         "bottelet/translation-checker": "^2.0",
