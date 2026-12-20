@@ -1,0 +1,18 @@
+# Uploads must never run as code.
+<FilesMatch "(?i)\.(php\d?|phtml|phar|pht|phps|cgi|pl|py|sh)$">
+    Require all denied
+</FilesMatch>
+# Documents that can run script on our origin.
+<FilesMatch "(?i)\.(x?html?|xht|shtml|xml|xsl|m?js)$">
+    Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    # Keeps older SVG uploads usable as images but unable to run script when opened directly.
+    Header set Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+</IfModule>
+Options -ExecCGI -Indexes
+<IfModule mod_mime.c>
+    RemoveHandler .php .phtml .phar .pht
+    RemoveType .php .phtml .phar .pht
+</IfModule>
