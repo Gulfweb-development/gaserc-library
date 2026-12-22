@@ -202,3 +202,20 @@ test('attachments over the old 12MB Livewire limit upload', function () {
     // The fake reports 20MB to validation (the stored file itself is empty).
     expect($this->letter->attachments()->first()->file_status)->toBe(CorrespondenceAttachment::STATUS_OK);
 });
+
+test('lookup counts link to their letters', function (string $resource, Closure $link) {
+    $this->actingAs(superAdmin(), 'admin');
+    $other = Correspondence::create(['code' => '999', 'subject' => 'Unrelated letter', 'message_type_id' => $this->outgoing->id]);
+    $link($this->letter);
+
+    preg_match('/href="([^"]*filters[^"]*)"/', $this->get($resource::getUrl())->getContent(), $match);
+    expect($match)->not->toBeEmpty();
+
+    $this->get(html_entity_decode($match[1]))
+        ->assertOk()
+        ->assertSee('Board meeting')
+        ->assertDontSee('Unrelated letter');
+})->with([
+    'general category' => [Lookups\GeneralCategoryResource::class, fn ($letter) => $letter->update(['general_category_id' => GeneralCategory::create(['name' => 'Meetings'])->id])],
+    'unit' => [Lookups\UnitResource::class, fn ($letter) => $letter->units()->attach(Unit::create(['name' => 'Research']))],
+]);

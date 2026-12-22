@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Lookups;
 
 use App\Filament\Resources\BaseResource;
+use App\Filament\Resources\Correspondences\CorrespondenceResource;
 use App\Filament\Tables\TableExport;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -18,6 +19,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use UnitEnum;
 
 /** Shared single-page CRUD for the correspondence lookup tables (name + notes). */
@@ -48,6 +50,12 @@ abstract class LookupResource extends BaseResource
         return [];
     }
 
+    /** The Correspondences list filter showing this lookup's letters (filter names follow the foreign key). */
+    protected static function correspondenceFilter(Model $record): array
+    {
+        return [Str::snake(class_basename(static::getModel())).'_id' => ['value' => $record->getKey()]];
+    }
+
     /** Rows still referenced can't be deleted (foreign keys restrict it). */
     protected static function inUse(Model $record): bool
     {
@@ -73,7 +81,11 @@ abstract class LookupResource extends BaseResource
                 TextColumn::make('name')->label('Name (ar)')->searchable()->sortable(),
                 TextColumn::make('name_en')->label('Name (en)')->searchable()->sortable()->placeholder('—'),
                 ...static::extraColumns(),
-                TextColumn::make('correspondences_count')->counts('correspondences')->label('Correspondences')->sortable(),
+                TextColumn::make('correspondences_count')->counts('correspondences')->label('Correspondences')->sortable()
+                    ->url(fn (Model $record) => $record->correspondences_count
+                        ? CorrespondenceResource::getUrl('index', ['filters' => static::correspondenceFilter($record)])
+                        : null)
+                    ->color(fn (Model $record) => $record->correspondences_count ? 'primary' : null),
                 TextColumn::make('notes')->label('Description (ar)')->limit(60)->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('notes_en')->label('Description (en)')->limit(60)->toggleable(isToggledHiddenByDefault: true),
             ])
