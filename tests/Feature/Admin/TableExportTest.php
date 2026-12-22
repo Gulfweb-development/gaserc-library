@@ -70,7 +70,7 @@ test('exports respect the admin unit limits', function () {
     expect($rows->pluck(0)->all())->toBe(['913']);
 });
 
-test('lookup tables filter by use and English name, and save both names', function () {
+test('lookup tables filter by use, and save names and descriptions in both languages', function () {
     $this->actingAs(superAdmin(), 'admin');
     $unused = GeneralCategory::create(['name' => 'غير مستخدم']);
 
@@ -80,10 +80,11 @@ test('lookup tables filter by use and English name, and save both names', functi
         ->assertCanNotSeeTableRecords([$unused]);
 
     Livewire::test(ManageGeneralCategories::class)
-        ->callAction(TestAction::make('create')->table(), data: ['name' => 'شكر', 'name_en' => 'Thanks'])
+        ->callAction(TestAction::make('create')->table(), data: ['name' => 'شكر', 'name_en' => 'Thanks', 'notes' => 'خطابات الشكر', 'notes_en' => 'Thank-you letters'])
         ->assertHasNoFormErrors();
 
-    expect(GeneralCategory::where('name', 'شكر')->value('name_en'))->toBe('Thanks');
+    expect(GeneralCategory::where('name', 'شكر')->first()->only('name_en', 'notes', 'notes_en'))
+        ->toBe(['name_en' => 'Thanks', 'notes' => 'خطابات الشكر', 'notes_en' => 'Thank-you letters']);
 });
 
 test('pdf export refuses tables over the row limit', function () {

@@ -79,8 +79,8 @@ Tests: 105 passing (`php artisan test`).
 
 | Decision | Detail |
 |---|---|
-| Tabbed forms | **Letters**: Letter / Classification / Thread. **Admins**: Account / Access (Access is shown to super admins only, never on their own account). **Users**: Account / Library access. **Lookups**: Arabic / English / Details. |
-| Lookup names in two languages | `name` stays the Arabic name (all legacy data); new optional `name_en`. Tables, selects, filters, the view page and the public site show the English name when the UI is English and fall back to Arabic. Letter subjects stay single-language. |
+| Tabbed forms | **Letters**: Letter / Classification / Thread. **Admins**: Account / Access (Access is shown to super admins only, never on their own account). **Users**: Account / Library access. **Lookups**: no tabs; Name (ar) | Name (en) and Description (ar) | Description (en) side by side. |
+| Lookup names and descriptions in two languages | `name` / `notes` stay the Arabic values (all legacy data); new optional `name_en` / `notes_en`. Tables, selects, filters, the view page and the public site show the English name when the UI is English and fall back to Arabic. Letter subjects stay single-language. |
 | Table filters | Lookups: "In use" and "English name" (plus school year on Programs). Admins and Users: role. Letters already had filters. |
 | Excel / PDF export | Every admin table has an **Export** button. It exports exactly what the table shows: visible columns plus current filters, search and sort. Limited admins only export letters inside their limits. Excel has no limit (all 6,160 letters take about 4 s). PDF uses mPDF for Arabic shaping and right-to-left layout, and is capped at 2,000 rows because mPDF lays out about 110 rows per second. |
 

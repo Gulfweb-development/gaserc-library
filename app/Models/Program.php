@@ -11,7 +11,7 @@ class Program extends Model
 {
     use HasLocalizedName;
 
-    protected $fillable = ['legacy_id', 'school_year_id', 'code', 'name', 'name_en', 'notes'];
+    protected $fillable = ['legacy_id', 'school_year_id', 'code', 'name', 'name_en', 'notes', 'notes_en'];
 
     public function schoolYear(): BelongsTo
     {

@@ -10,8 +10,6 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
-use Filament\Schemas\Components\Tabs;
-use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\Column;
 use Filament\Tables\Columns\TextColumn;
@@ -58,13 +56,13 @@ abstract class LookupResource extends BaseResource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->columns(1)->components([
-            Tabs::make()->tabs([
-                Tab::make('Arabic')->schema([TextInput::make('name')->label('Name (Arabic)')->required()->maxLength(500)]),
-                // Optional: the English UI falls back to the Arabic name.
-                Tab::make('English')->schema([TextInput::make('name_en')->label('Name (English)')->maxLength(500)]),
-                Tab::make('Details')->schema([...static::extraFields(), Textarea::make('notes')->rows(3)]),
-            ]),
+        // Arabic and English side by side. English is optional: the English UI falls back to Arabic.
+        return $schema->columns(2)->components([
+            TextInput::make('name')->label('Name (ar)')->required()->maxLength(500),
+            TextInput::make('name_en')->label('Name (en)')->maxLength(500),
+            Textarea::make('notes')->label('Description (ar)')->rows(3),
+            Textarea::make('notes_en')->label('Description (en)')->rows(3),
+            ...static::extraFields(),
         ]);
     }
 
@@ -72,11 +70,12 @@ abstract class LookupResource extends BaseResource
     {
         return $table
             ->columns([
-                TextColumn::make('name')->label('Name (Arabic)')->searchable()->sortable(),
-                TextColumn::make('name_en')->label('Name (English)')->searchable()->sortable()->placeholder('—'),
+                TextColumn::make('name')->label('Name (ar)')->searchable()->sortable(),
+                TextColumn::make('name_en')->label('Name (en)')->searchable()->sortable()->placeholder('—'),
                 ...static::extraColumns(),
                 TextColumn::make('correspondences_count')->counts('correspondences')->label('Correspondences')->sortable(),
-                TextColumn::make('notes')->limit(60)->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('notes')->label('Description (ar)')->limit(60)->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('notes_en')->label('Description (en)')->limit(60)->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('name')
             ->filters([

@@ -116,5 +116,9 @@
     "Yes": "نعم",
     "No": "لا",
     "Too many rows for PDF": "عدد الصفوف كبير جداً لملف PDF",
-    "The PDF export is limited to :max rows (this table has :count). Filter the table or use Excel.": "تصدير PDF محدود بـ :max صف (يحتوي الجدول على :count). قم بتصفية الجدول أو استخدم إكسل."
+    "The PDF export is limited to :max rows (this table has :count). Filter the table or use Excel.": "تصدير PDF محدود بـ :max صف (يحتوي الجدول على :count). قم بتصفية الجدول أو استخدم إكسل.",
+    "Name (ar)": "الاسم (عربي)",
+    "Name (en)": "الاسم (إنجليزي)",
+    "Description (ar)": "الوصف (عربي)",
+    "Description (en)": "الوصف (إنجليزي)"
 }

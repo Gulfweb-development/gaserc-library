@@ -11,7 +11,7 @@ class SchoolYear extends Model
 {
     use HasLocalizedName;
 
-    protected $fillable = ['legacy_id', 'name', 'name_en', 'notes'];
+    protected $fillable = ['legacy_id', 'name', 'name_en', 'notes', 'notes_en'];
 
     public function programs(): HasMany
     {
