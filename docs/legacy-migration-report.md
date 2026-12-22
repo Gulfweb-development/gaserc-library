@@ -136,6 +136,7 @@ Tests: 105 passing (`php artisan test`).
   - Run `php artisan legacy:import`, `php artisan legacy:import-files <path to Uploads>` and `php artisan legacy:import-users`.
   - Run `npm ci && npm run build` (the front end needs built assets).
   - Leave room for about 8.4 GB of files in `storage/app/private`.
+- [ ] **Allow 150 MB uploads on the production server.** The app accepts attachments up to 150 MB. The web server must allow it too: nginx `client_max_body_size`, and PHP `upload_max_filesize` and `post_max_size`, at least 150M. (Local Herd allows 512M.)
 - [ ] **Back up `storage/app/private`.** The files are no longer in the legacy folder structure, and the database only stores references to them.
 
 ## 4. Deferred and known limits

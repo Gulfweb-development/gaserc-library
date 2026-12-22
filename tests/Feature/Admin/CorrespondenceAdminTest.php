@@ -189,3 +189,16 @@ test('a letter and its attachment save Arabic and English fields', function () {
 
     expect($letter->attachments()->first()->only('name', 'name_en'))->toBe(['name' => 'محضر.pdf', 'name_en' => 'Minutes.pdf']);
 });
+
+test('attachments over the old 12MB Livewire limit upload', function () {
+    $this->actingAs(superAdmin(), 'admin');
+
+    Livewire::test(AttachmentsRelationManager::class, ['ownerRecord' => $this->letter, 'pageClass' => EditCorrespondence::class])
+        ->callAction(TestAction::make('create')->table(), data: [
+            'file' => UploadedFile::fake()->create('big-scan.pdf', 20 * 1024, 'application/pdf'),
+        ])
+        ->assertHasNoFormErrors();
+
+    // The fake reports 20MB to validation (the stored file itself is empty).
+    expect($this->letter->attachments()->first()->file_status)->toBe(CorrespondenceAttachment::STATUS_OK);
+});
