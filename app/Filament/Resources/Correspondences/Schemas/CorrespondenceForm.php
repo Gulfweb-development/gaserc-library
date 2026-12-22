@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Correspondences\Schemas;
 
 use App\Models\Correspondence;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -33,12 +34,16 @@ class CorrespondenceForm
                 Select::make('program_id')
                     ->relationship('program', 'name', fn (Builder $query, Get $get) => $query->when($get('school_year_id'), fn ($q, $year) => $q->where('school_year_id', $year)))
                     ->searchable()->preload(),
-                Select::make('units')->relationship('units', 'name')->multiple()->preload()->columnSpanFull(),
+                Select::make('units')->relationship('units', 'name')->multiple()->preload()->columnSpanFull()
+                    // A unit-limited admin starts with their own units, so a new letter stays visible to them.
+                    ->default(fn () => Filament::auth()->user()?->accessibleUnits()->pluck('units.id')->all() ?? []),
             ]),
             Section::make(__('Thread'))->components([
                 Select::make('parent_id')
                     ->label('Reply to')
-                    ->relationship('parent', 'code', fn (Builder $query, ?Correspondence $record) => $query->when($record, fn ($q) => $q->whereKeyNot($record->getKey())))
+                    ->relationship('parent', 'code', fn (Builder $query, ?Correspondence $record) => $query
+                        ->visibleTo(Filament::auth()->user())
+                        ->when($record, fn ($q) => $q->whereKeyNot($record->getKey())))
                     ->getOptionLabelFromRecordUsing(fn (Correspondence $record) => "{$record->code} — {$record->subject}")
                     ->searchable(['code', 'subject']),
             ]),

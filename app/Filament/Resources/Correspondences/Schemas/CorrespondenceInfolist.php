@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Correspondences\Schemas;
 
 use App\Filament\Resources\Correspondences\CorrespondenceResource;
 use App\Models\Correspondence;
+use Filament\Facades\Filament;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -11,6 +12,11 @@ use Filament\Schemas\Schema;
 
 class CorrespondenceInfolist
 {
+    private static function visible($relation): ?Correspondence
+    {
+        return $relation->visibleTo(Filament::auth()->user())->first();
+    }
+
     public static function configure(Schema $schema): Schema
     {
         return $schema->components([
@@ -32,14 +38,17 @@ class CorrespondenceInfolist
                 TextEntry::make('units.name')->label('Units')->badge()->placeholder('—')->columnSpanFull(),
             ]),
             Section::make(__('Thread'))->components([
-                TextEntry::make('parent.code')
+                // Parent and replies outside the admin's limits are not shown (only the parent's code is).
+                TextEntry::make('parent_link')
                     ->label('Reply to')
-                    ->formatStateUsing(fn ($state, Correspondence $record) => "{$record->parent->code} — {$record->parent->subject}")
-                    ->url(fn (Correspondence $record) => $record->parent ? CorrespondenceResource::getUrl('view', ['record' => $record->parent]) : null)
-                    // Legacy reference that matched no letter.
-                    ->placeholder(fn (Correspondence $record) => $record->parent_code ?: '—'),
+                    ->state(fn (Correspondence $record) => self::visible($record->parent()))
+                    ->formatStateUsing(fn (Correspondence $state) => "{$state->code} — {$state->subject}")
+                    ->url(fn (Correspondence $record) => ($parent = self::visible($record->parent())) ? CorrespondenceResource::getUrl('view', ['record' => $parent]) : null)
+                    // Legacy reference that matched no letter, or a parent the admin can't see.
+                    ->placeholder(fn (Correspondence $record) => $record->parent?->code ?? $record->parent_code ?? '—'),
                 RepeatableEntry::make('replies')
                     ->label('Replies')
+                    ->state(fn (Correspondence $record) => $record->replies()->visibleTo(Filament::auth()->user())->get())
                     ->placeholder('—')
                     ->components([
                         TextEntry::make('code')

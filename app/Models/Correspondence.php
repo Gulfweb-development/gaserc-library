@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -87,5 +89,24 @@ class Correspondence extends Model
     public function replies(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id');
+    }
+
+    /**
+     * Letters the account may see: a limited account sees only letters in one of its units
+     * and/or general categories. Null, or an account without limits, sees everything.
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, $account): void
+    {
+        if (! $account || ! method_exists($account, 'accessibleUnits')) {
+            return;
+        }
+
+        $units = $account->accessibleUnits()->pluck('units.id');
+        $categories = $account->accessibleCategories()->pluck('general_categories.id');
+
+        $query
+            ->when($units->isNotEmpty(), fn ($q) => $q->whereHas('units', fn ($u) => $u->whereKey($units)))
+            ->when($categories->isNotEmpty(), fn ($q) => $q->whereIn('general_category_id', $categories));
     }
 }

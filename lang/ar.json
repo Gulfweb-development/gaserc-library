@@ -50,5 +50,8 @@
     "ok": "سليم",
     "missing": "مفقود",
     "damaged": "تالف",
-    "pending": "قيد الانتظار"
+    "pending": "قيد الانتظار",
+    "Limit to units": "حصر على الوحدات",
+    "Limit to general categories": "حصر على التصنيفات العامة",
+    "Leave empty for no limit.": "اتركه فارغاً لعدم التقييد."
 }

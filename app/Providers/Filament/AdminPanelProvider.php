@@ -26,6 +26,7 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Jacobtims\FilamentLogger\FilamentLoggerPlugin;
 use Shoaib06\FilamentVersionFooter\VersionFooterPlugin;
+use Spatie\LoginLink\LoginLinkServiceProvider;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -38,6 +39,8 @@ class AdminPanelProvider extends PanelProvider
             ->login(Login::class)
             ->authGuard('admin')
             ->authPasswordBroker('admins')
+            // Imported legacy admins have no usable password; they set one through this.
+            ->passwordReset()
             ->strictAuthorization()
             ->profile()
             ->multiFactorAuthentication(
@@ -83,7 +86,7 @@ class AdminPanelProvider extends PanelProvider
                 FilamentLogViewer::make()
                     ->authorize(fn (): bool => (bool) Filament::auth()->user()?->can('ViewLogs')),
             ])
-            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE, fn (): string => app()->isLocal() && class_exists(\Spatie\LoginLink\LoginLinkServiceProvider::class)
+            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE, fn (): string => app()->isLocal() && class_exists(LoginLinkServiceProvider::class)
                 ? view('components/developer-login')->render() // spatie/laravel-login-link is dev-only
                 : '')
             ->authMiddleware([

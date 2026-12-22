@@ -49,6 +49,26 @@ class AdminForm
                     ->multiple()
                     ->preload()
                     ->searchable(),
+                self::accessLimit('accessibleUnits', 'Limit to units'),
+                self::accessLimit('accessibleCategories', 'Limit to general categories'),
             ]);
+    }
+
+    /** Which letters the admin sees; empty = all. Same rules as roles: super admins only, never their own, logged. */
+    private static function accessLimit(string $relation, string $label): Select
+    {
+        return Select::make($relation)
+            ->label($label)
+            ->helperText(__('Leave empty for no limit.'))
+            ->relationship($relation, 'name')
+            ->visible(fn (?Admin $record): bool => Filament::auth()->user()->isSuperAdmin() && ! Filament::auth()->user()->is($record))
+            ->saveRelationshipsUsing(function (Admin $record, ?array $state) use ($relation): void {
+                $old = $record->{$relation}()->pluck('name');
+                $record->{$relation}()->sync($state ?? []);
+                AccessLog::changed($record, $relation, $old, $record->{$relation}()->pluck('name'));
+            })
+            ->multiple()
+            ->preload()
+            ->searchable();
     }
 }
