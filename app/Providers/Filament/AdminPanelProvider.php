@@ -25,6 +25,7 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Jacobtims\FilamentLogger\FilamentLoggerPlugin;
+use Shoaib06\FilamentVersionFooter\VersionFooterPlugin;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -78,6 +79,7 @@ class AdminPanelProvider extends PanelProvider
             ->plugins([
                 FilamentShieldPlugin::make()->globallySearchable(false),
                 FilamentLoggerPlugin::make(),
+                VersionFooterPlugin::make(),
                 FilamentLogViewer::make()
                     ->authorize(fn (): bool => (bool) Filament::auth()->user()?->can('ViewLogs')),
             ])

@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('RoleId', 128);
             $table->string('IdentityUser_Id', 128)->nullable();
             $table->primary(['UserId', 'RoleId']);
-            $table->index('IdentityUser_Id', 'IX_IdentityUser_Id');
+            $table->index('IdentityUser_Id', 'IX_UserRoles_IdentityUser_Id');
             $table->index('RoleId', 'IX_RoleId');
             $table->foreign('RoleId', 'FK_UserRoles_Roles_RoleId')->references('Id')->on('legacy_roles')->cascadeOnDelete();
             $table->foreign('IdentityUser_Id', 'FK_UserRoles_Users_IdentityUser_Id')->references('UserId')->on('legacy_users');
