@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->trustHosts();
+        $middleware->redirectGuestsTo(fn () => route('filament.admin.auth.login'));
         $middleware->append(SecurityHeaders::class);
         $middleware->web([
             SetLocale::class,

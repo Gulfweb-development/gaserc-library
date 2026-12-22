@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Filament\Resources\Correspondences\Schemas;
+
+use App\Filament\Resources\Correspondences\CorrespondenceResource;
+use App\Models\Correspondence;
+use Filament\Infolists\Components\RepeatableEntry;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+
+class CorrespondenceInfolist
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema->components([
+            Section::make(__('Letter'))->columns(2)->components([
+                TextEntry::make('code'),
+                TextEntry::make('barcode')->placeholder('—'),
+                TextEntry::make('subject')->columnSpanFull(),
+                TextEntry::make('messageType.name')->label('Direction')->badge(),
+                TextEntry::make('message_date')->date()->placeholder('—'),
+                TextEntry::make('side')->label('Sender / recipient')->placeholder('—')->columnSpanFull(),
+            ]),
+            Section::make(__('Classification'))->columns(2)->components([
+                TextEntry::make('generalCategory.name')->label('General category')->placeholder('—'),
+                TextEntry::make('country.name')->label('Country / party')->placeholder('—'),
+                TextEntry::make('financialCategory.name')->label('Financial category')->placeholder('—'),
+                TextEntry::make('administrativeCategory.name')->label('Administrative category')->placeholder('—'),
+                TextEntry::make('schoolYear.name')->label('School year')->placeholder('—'),
+                TextEntry::make('program.name')->label('Program')->placeholder('—'),
+                TextEntry::make('units.name')->label('Units')->badge()->placeholder('—')->columnSpanFull(),
+            ]),
+            Section::make(__('Thread'))->components([
+                TextEntry::make('parent.code')
+                    ->label('Reply to')
+                    ->formatStateUsing(fn ($state, Correspondence $record) => "{$record->parent->code} — {$record->parent->subject}")
+                    ->url(fn (Correspondence $record) => $record->parent ? CorrespondenceResource::getUrl('view', ['record' => $record->parent]) : null)
+                    // Legacy reference that matched no letter.
+                    ->placeholder(fn (Correspondence $record) => $record->parent_code ?: '—'),
+                RepeatableEntry::make('replies')
+                    ->label('Replies')
+                    ->placeholder('—')
+                    ->components([
+                        TextEntry::make('code')
+                            ->hiddenLabel()
+                            ->formatStateUsing(fn ($state, Correspondence $record) => "{$record->code} — {$record->subject}")
+                            ->url(fn (Correspondence $record) => CorrespondenceResource::getUrl('view', ['record' => $record])),
+                    ]),
+            ]),
+        ]);
+    }
+}

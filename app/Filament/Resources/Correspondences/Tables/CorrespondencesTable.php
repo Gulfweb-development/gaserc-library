@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Filament\Resources\Correspondences\Tables;
+
+use App\Models\CorrespondenceAttachment;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+
+class CorrespondencesTable
+{
+    public static function configure(Table $table): Table
+    {
+        return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['messageType', 'generalCategory', 'country', 'schoolYear']))
+            ->columns([
+                TextColumn::make('code')->searchable()->sortable(),
+                TextColumn::make('subject')->searchable()->limit(70)->tooltip(fn ($record) => $record->subject)->wrap(),
+                TextColumn::make('messageType.name')->label('Direction')->badge(),
+                TextColumn::make('message_date')->date()->sortable(),
+                TextColumn::make('side')->label('Sender / recipient')->searchable()->limit(40)->toggleable(),
+                TextColumn::make('generalCategory.name')->label('General category')->toggleable(),
+                TextColumn::make('country.name')->label('Country / party')->toggleable(),
+                TextColumn::make('schoolYear.name')->label('School year')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('barcode')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('attachments_count')->counts('attachments')->label('Files')->sortable(),
+            ])
+            ->defaultSort('message_date', 'desc')
+            ->filters([
+                SelectFilter::make('message_type_id')->relationship('messageType', 'name')->label('Direction'),
+                SelectFilter::make('general_category_id')->relationship('generalCategory', 'name')->label('General category')->searchable()->preload(),
+                SelectFilter::make('correspondence_country_id')->relationship('country', 'name')->label('Country / party')->searchable()->preload(),
+                SelectFilter::make('financial_category_id')->relationship('financialCategory', 'name')->label('Financial category')->preload(),
+                SelectFilter::make('administrative_category_id')->relationship('administrativeCategory', 'name')->label('Administrative category')->preload(),
+                SelectFilter::make('school_year_id')->relationship('schoolYear', 'name')->label('School year'),
+                SelectFilter::make('program_id')->relationship('program', 'name')->label('Program')->searchable()->preload(),
+                SelectFilter::make('units')->relationship('units', 'name')->label('Unit')->multiple()->preload(),
+                Filter::make('message_date')
+                    ->schema([DatePicker::make('from'), DatePicker::make('until')])
+                    ->query(fn (Builder $query, array $data) => $query
+                        ->when($data['from'], fn ($q, $date) => $q->whereDate('message_date', '>=', $date))
+                        ->when($data['until'], fn ($q, $date) => $q->whereDate('message_date', '<=', $date))),
+                TernaryFilter::make('missing_files')
+                    ->label('Missing files')
+                    ->queries(
+                        true: fn (Builder $q) => $q->whereHas('attachments', fn ($a) => $a->where('file_status', '!=', CorrespondenceAttachment::STATUS_OK)),
+                        false: fn (Builder $q) => $q->whereDoesntHave('attachments', fn ($a) => $a->where('file_status', '!=', CorrespondenceAttachment::STATUS_OK)),
+                    ),
+            ])
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
+            ]);
+    }
+}

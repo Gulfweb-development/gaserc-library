@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Filament\Resources\Correspondences\Schemas;
+
+use App\Models\Correspondence;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
+
+class CorrespondenceForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema->components([
+            Section::make(__('Letter'))->columns(2)->components([
+                TextInput::make('code')->required()->maxLength(100)->unique(ignoreRecord: true),
+                TextInput::make('barcode')->maxLength(100),
+                TextInput::make('subject')->required()->maxLength(500)->columnSpanFull(),
+                Select::make('message_type_id')->relationship('messageType', 'name')->label('Direction')->required()->preload(),
+                DatePicker::make('message_date'),
+                TextInput::make('side')->label('Sender / recipient')->maxLength(500)->columnSpanFull(),
+            ]),
+            Section::make(__('Classification'))->columns(2)->components([
+                Select::make('general_category_id')->relationship('generalCategory', 'name')->searchable()->preload(),
+                Select::make('correspondence_country_id')->relationship('country', 'name')->label('Country / party')->searchable()->preload(),
+                Select::make('financial_category_id')->relationship('financialCategory', 'name')->searchable()->preload(),
+                Select::make('administrative_category_id')->relationship('administrativeCategory', 'name')->searchable()->preload(),
+                Select::make('school_year_id')->relationship('schoolYear', 'name')->label('School year')->preload()->live(),
+                Select::make('program_id')
+                    ->relationship('program', 'name', fn (Builder $query, Get $get) => $query->when($get('school_year_id'), fn ($q, $year) => $q->where('school_year_id', $year)))
+                    ->searchable()->preload(),
+                Select::make('units')->relationship('units', 'name')->multiple()->preload()->columnSpanFull(),
+            ]),
+            Section::make(__('Thread'))->components([
+                Select::make('parent_id')
+                    ->label('Reply to')
+                    ->relationship('parent', 'code', fn (Builder $query, ?Correspondence $record) => $query->when($record, fn ($q) => $q->whereKeyNot($record->getKey())))
+                    ->getOptionLabelFromRecordUsing(fn (Correspondence $record) => "{$record->code} — {$record->subject}")
+                    ->searchable(['code', 'subject']),
+            ]),
+        ]);
+    }
+}
