@@ -107,6 +107,7 @@ abstract class LookupResource extends BaseResource
                 EditAction::make(),
                 DeleteAction::make()->hidden(fn (Model $record) => static::inUse($record)),
             ])
-            ->headerActions([CreateAction::make(), TableExport::make()]);
+            ->headerActions([CreateAction::make()])
+            ->toolbarActions([TableExport::make()]);
     }
 }

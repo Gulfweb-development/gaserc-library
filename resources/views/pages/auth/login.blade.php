@@ -34,26 +34,19 @@ new class extends Component
     }
 }; ?>
 
-<div class="mx-auto max-w-sm">
-    <h1 class="mb-6 text-2xl font-semibold text-zinc-900">{{ __('Log in') }}</h1>
+<x-library.auth-shell>
+    <form class="form" wire:submit="login" novalidate>
+        <div>
+            <h1>{{ __('Log in') }}</h1>
+            <p class="sub">{{ __('Use your account to save letters and keep your search history.') }}</p>
+        </div>
 
-    <form wire:submit="login" class="space-y-4">
-        <label class="block">
-            <span class="text-sm text-zinc-600">{{ __('Email') }}</span>
-            <input type="email" wire:model="email" autocomplete="username" required autofocus class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2">
-            @error('email') <span class="text-sm text-red-600">{{ $message }}</span> @enderror
-        </label>
-        <label class="block">
-            <span class="text-sm text-zinc-600">{{ __('Password') }}</span>
-            <input type="password" wire:model="password" autocomplete="current-password" required class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2">
-            @error('password') <span class="text-sm text-red-600">{{ $message }}</span> @enderror
-        </label>
-        <label class="flex items-center gap-2 text-sm text-zinc-600">
-            <input type="checkbox" wire:model="remember"> {{ __('Remember me') }}
-        </label>
-        <button type="submit" class="w-full rounded-lg bg-zinc-900 px-4 py-2 text-white hover:bg-zinc-700">{{ __('Log in') }}</button>
+        <x-library.field name="email" :label="__('Email')" type="email" autocomplete="username" autofocus />
+        <x-library.field name="password" :label="__('Password')" type="password" autocomplete="current-password" />
+
+        <label class="check"><input type="checkbox" wire:model="remember">{{ __('Remember me on this device') }}</label>
+
+        <button type="submit" class="btn btn-navy" style="min-height:50px" wire:loading.attr="disabled">{{ __('Log in') }}</button>
+        <p>{{ __('No account yet?') }} <a href="{{ route('register') }}" wire:navigate><b>{{ __('Create an account') }}</b></a></p>
     </form>
-
-    <p class="mt-4 text-sm text-zinc-600">{{ __('No account yet?') }}
-        <a href="{{ route('register') }}" wire:navigate class="text-zinc-900 underline">{{ __('Register') }}</a></p>
-</div>
+</x-library.auth-shell>

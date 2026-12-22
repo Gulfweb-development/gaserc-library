@@ -1,0 +1,46 @@
+/* Page frame: fixed navy header (compacts on scroll), main offset, footer. */
+.hdr { position: fixed; inset: 0 0 auto; height: var(--hdr); z-index: 50; background: var(--navy); color: #fff; transition: height .25s, background .25s; }
+.hdr::before { content: ""; position: absolute; inset: 0; background: var(--lattice); opacity: .07; pointer-events: none; }
+.hdr::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-l) 50%, var(--gold)); }
+.compact .hdr { height: var(--hdr-sm); }
+.hdr-in { position: relative; height: 100%; display: flex; align-items: center; gap: clamp(14px, 2vw, 32px); }
+.logo { flex: none; border-radius: 8px; }
+.logo img { height: 96px; width: auto; transition: height .25s; }
+.compact .logo img { height: 64px; }
+.nav { margin-inline-start: auto; }
+.nav ul { display: flex; gap: 4px; }
+.nav a { display: flex; align-items: center; min-height: 44px; padding-inline: 15px; color: #fff !important; text-decoration: none; font-weight: 600; border-radius: var(--r-pill); white-space: nowrap; }
+.nav a:hover { color: var(--gold-l) !important; }
+.nav a[aria-current] { color: var(--gold-l) !important; background: rgba(227, 199, 127, .13); font-weight: 700; }
+.nav-extra { display: none; }
+.hdr-tools { display: flex; align-items: center; gap: 8px; }
+.lang { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding-inline: 12px; border-radius: var(--r-pill); font-weight: 700; color: var(--gold-l) !important; font-size: 15px; text-decoration: none; }
+.lang:hover { background: rgba(255, 255, 255, .08); }
+.burger { display: none; color: var(--gold-l); }
+.burger:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.user { position: relative; }
+.user > button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding-inline: 5px 14px; border-radius: var(--r-pill); border: 1.5px solid rgba(227, 199, 127, .4); font-weight: 700; color: var(--gold-l); font-size: 15px; }
+.user > button:hover { background: rgba(255, 255, 255, .08); }
+.ava { width: 36px; height: 36px; border-radius: 50%; background: var(--gold-l); color: var(--navy); display: grid; place-items: center; font-weight: 800; line-height: 1; flex: none; }
+.menu { position: absolute; inset-inline-end: 0; top: calc(100% + 10px); min-width: 220px; background: #fff; color: var(--ink); border-radius: 16px; box-shadow: var(--shadow-lg); padding: 8px; z-index: 5; }
+.menu a, .menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding-inline: 12px; border-radius: 10px; color: var(--navy) !important; text-decoration: none; font-weight: 600; text-align: start; }
+.menu a:hover, .menu button:hover { background: var(--paper); }
+.menu .sep { border-top: 1px solid var(--line); margin-block: 6px; }
+
+main.page { display: block; padding-top: var(--hdr); min-height: 75vh; }
+
+/* flash message under the header */
+.flash { margin-block-start: 20px; background: var(--teal-soft); color: var(--teal-ink); border-radius: var(--r-sm); padding: 12px 18px; font-weight: 600; }
+
+/* ---------- Footer ---------- */
+.ftr { position: relative; background: var(--navy-2); color: #D5DDE9; overflow: hidden; }
+.ftr::before { content: ""; position: absolute; inset: 0; background: var(--lattice); opacity: .08; pointer-events: none; }
+.ftr-in { position: relative; display: grid; grid-template-columns: 1.1fr 1.35fr 1fr 1fr; gap: 36px; padding-block: 52px 40px; }
+.ftr img.fifty { width: 200px; }
+.ftr h2 { font-size: 18px; color: var(--gold-l); margin-block-end: 12px; }
+.ftr a { color: #fff; text-decoration: none; }
+.ftr a:hover { color: var(--gold-l); text-decoration: underline; }
+.ftr li { padding-block: 4px; display: flex; gap: 10px; align-items: flex-start; }
+.ftr li svg { color: var(--gold-l); margin-top: 4px; }
+.ftr .hrs b { display: block; color: #fff; font-size: 22px; line-height: 1.5; }
+.ftr .copy { position: relative; border-top: 1px solid rgba(227, 199, 127, .25); padding-block: 16px; font-size: 14px; color: #B9C4D5; }

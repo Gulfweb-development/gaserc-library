@@ -8,6 +8,7 @@ use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Livewire\Volt\Volt;
@@ -115,8 +116,11 @@ test('registration creates an account without library access', function () {
         ->set('password', 'Secret-pass1')
         ->set('password_confirmation', 'Secret-pass1')
         ->call('register')
+        ->assertHasErrors('terms')
+        ->set('terms', true)
+        ->call('register')
         ->assertHasNoErrors()
-        ->assertRedirect(route('home'));
+        ->assertRedirect(route('dashboard'));
 
     $user = User::where('email', 'sara@example.com')->firstOrFail();
     expect(Auth::guard('user')->user()?->is($user))->toBeTrue()
@@ -157,6 +161,38 @@ test('admins grant staff access and limits from the users page', function () {
     expect($user->hasRole('staff'))->toBeTrue()
         ->and($user->accessibleUnits()->pluck('units.id')->all())->toBe([$this->research->id])
         ->and(Permission::where('guard_name', 'user')->count())->toBe(2);
+});
+
+test('the dashboard needs a library login', function () {
+    foreach (['dashboard', 'dashboard.saved', 'dashboard.history', 'dashboard.profile'] as $route) {
+        $this->get(route($route))->assertRedirect(route('login'));
+    }
+});
+
+test('guests are asked to log in when saving a letter', function () {
+    Volt::test('library.index')->call('toggleSave', $this->letter->id)->assertDispatched('show-toast');
+    expect(DB::table('correspondence_user')->count())->toBe(0);
+});
+
+test('users save letters, and searches and views show on their dashboard', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user, 'user');
+
+    Volt::test('library.index')
+        ->call('toggleSave', $this->letter->id)
+        ->set('search', 'Boa')
+        ->set('search', 'Board');
+    $this->get(route('letters.show', $this->other))->assertOk();
+
+    expect($user->savedLetters()->pluck('correspondences.id')->all())->toBe([$this->letter->id])
+        ->and($user->viewedLetters()->pluck('correspondences.id')->all())->toBe([$this->other->id])
+        ->and($user->searchHistories()->pluck('term')->all())->toBe(['Board']);
+
+    $this->get(route('dashboard'))->assertOk()->assertSee('Board meeting')->assertSee('Bank transfer');
+    $this->get(route('dashboard.history'))->assertOk()->assertSee('Board');
+
+    Volt::test('library.index')->call('toggleSave', $this->letter->id);
+    expect($user->savedLetters()->count())->toBe(0);
 });
 
 test('the public pages show English text in English and fall back to Arabic', function () {

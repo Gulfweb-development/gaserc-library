@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Correspondences\RelationManagers;
 
 use App\Models\CorrespondenceAttachment;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -61,7 +62,8 @@ class AttachmentsRelationManager extends RelationManager
                         CorrespondenceAttachment::STATUS_MISSING => 'danger',
                         CorrespondenceAttachment::STATUS_DAMAGED => 'warning',
                         default => 'gray',
-                    }),
+                    })
+                    ->tooltip(fn (?string $state) => self::statusLegend()[$state ?? 'pending'] ?? null),
                 TextColumn::make('size')
                     ->state(fn (CorrespondenceAttachment $record) => $record->getFirstMedia('file')?->size)
                     ->formatStateUsing(fn ($state) => Number::fileSize($state))
@@ -73,9 +75,25 @@ class AttachmentsRelationManager extends RelationManager
                     ->after(fn (CorrespondenceAttachment $record) => $this->syncFromMedia($record)),
             ])
             ->recordActions([
+                Action::make('download')
+                    ->icon('heroicon-o-arrow-down-tray')
+                    ->color('gray')
+                    ->url(fn (CorrespondenceAttachment $record) => route('attachments.file', ['attachment' => $record, 'download' => 1]))
+                    ->visible(fn (CorrespondenceAttachment $record) => $record->hasMedia('file')),
                 EditAction::make()->after(fn (CorrespondenceAttachment $record) => $this->syncFromMedia($record)),
                 DeleteAction::make(),
             ]);
+    }
+
+    /** @return array<string, string> status => what it means (badge tooltip) */
+    private static function statusLegend(): array
+    {
+        return [
+            CorrespondenceAttachment::STATUS_OK => __('file stored, can be opened'),
+            CorrespondenceAttachment::STATUS_MISSING => __('file not found in the old system; upload it via Edit'),
+            CorrespondenceAttachment::STATUS_DAMAGED => __('file could not be imported; upload it via Edit'),
+            'pending' => __('file import has not run for this attachment yet'),
+        ];
     }
 
     /** An uploaded file makes the attachment "ok"; a blank name takes the uploaded file's name. */

@@ -41,6 +41,12 @@ class Correspondence extends Model
         ];
     }
 
+    /** Message type "صادر" is outgoing; "وارد" (or none) is incoming. Needs messageType loaded to avoid a query. */
+    public function isOutgoing(): bool
+    {
+        return $this->messageType?->name === 'صادر';
+    }
+
     public function messageType(): BelongsTo
     {
         return $this->belongsTo(MessageType::class);

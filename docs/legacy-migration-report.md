@@ -75,6 +75,17 @@ Tests: 105 passing (`php artisan test`).
 | Login and registration | Rate-limited: 5 failed logins per email and IP; 5 registrations per IP per hour. |
 | Front-end stack | Livewire 4 + Volt, Tailwind, Arabic and English with RTL. Translations are in `resources/lang/ar.json`. |
 
+### Front-end redesign (added 2026-12-24)
+
+| Decision | Detail |
+|---|---|
+| Design | Built from the "GASERC correspondence library" prototype, sample A (Institutional: navy, gold and sand, Cairo font). Samples B and C and the prototype control bar were dropped. |
+| Logos | Header, footer and login panel use the 50-year emblem from dev.gaserc.org; letter sheets use the round seal. Resized copies are in `public/images/brand/`. |
+| CSS | Design tokens and component rules in `resources/css/library/` (tokens, base, layout, components, pages, responsive), imported by `app.css` after Tailwind. |
+| Pages | Listing (search, direction, searchable category, school year, date range, sort, grid/list, bottom-sheet filters on phones), letter page (details, attachments, PDF/image viewer for staff with download permission, thread, related letters, newer/older), login, register (organisation + terms), dashboard (overview, saved letters, search history, profile). |
+| Dashboard data | `correspondence_user` (saved_at / viewed_at per user and letter), `search_histories` (terms over 2 characters, shorter prefixes dropped), `users.organization`. |
+| Security headers | CSP now allows Google Fonts (Cairo). File downloads skip the CSP so the browser's PDF viewer works inside the letter page. |
+
 ### Forms, translations and exports (added 2026-12-23)
 
 | Decision | Detail |
@@ -136,6 +147,8 @@ Tests: 105 passing (`php artisan test`).
   - Run `php artisan legacy:import`, `php artisan legacy:import-files <path to Uploads>` and `php artisan legacy:import-users`.
   - Run `npm ci && npm run build` (the front end needs built assets).
   - Leave room for about 8.4 GB of files in `storage/app/private`.
+- [ ] **Add Arabic validation messages** (`resources/lang/ar/validation.php`). Form errors on the Arabic site show in English until then.
+- [ ] **Terms of use / privacy page.** Registration asks users to accept them, but there is no page to link to yet.
 - [ ] **Allow 150 MB uploads on the production server.** The app accepts attachments up to 150 MB. The web server must allow it too: nginx `client_max_body_size`, and PHP `upload_max_filesize` and `post_max_size`, at least 150M. (Local Herd allows 512M.)
 - [ ] **Back up `storage/app/private`.** The files are no longer in the legacy folder structure, and the database only stores references to them.
 

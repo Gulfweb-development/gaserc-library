@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AttachmentFileController;
+use App\Http\Controllers\CorrespondenceZipController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
@@ -12,6 +13,14 @@ Volt::route('letters/{correspondence}', 'library.show')->name('letters.show');
 Route::middleware('guest')->group(function () {
     Volt::route('login', 'auth.login')->name('login');
     Volt::route('register', 'auth.register')->name('register');
+});
+
+// Library account dashboard.
+Route::middleware('auth:user')->prefix('dashboard')->name('dashboard')->group(function () {
+    Volt::route('/', 'dashboard.index');
+    Volt::route('saved', 'dashboard.saved')->name('.saved');
+    Volt::route('history', 'dashboard.history')->name('.history');
+    Volt::route('profile', 'dashboard.profile')->name('.profile');
 });
 
 Route::post('logout', function () {
@@ -26,6 +35,9 @@ Route::post('logout', function () {
 Route::get('files/attachments/{attachment}', AttachmentFileController::class)
     ->middleware('auth:admin')
     ->name('attachments.file');
+Route::get('files/correspondences/{correspondence}/zip', CorrespondenceZipController::class)
+    ->middleware('auth:admin')
+    ->name('attachments.zip');
 Route::get('library/files/{attachment}', AttachmentFileController::class)
     ->middleware('auth')
     ->name('library.file');

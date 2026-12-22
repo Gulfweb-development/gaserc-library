@@ -33,13 +33,13 @@ class AdminsTable
                     ->multiple()
                     ->preload(),
             ])
-            ->headerActions([TableExport::make()])
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
                 DeleteAction::make(),
             ])
             ->toolbarActions([
+                TableExport::make(),
                 BulkActionGroup::make([
                     DeleteBulkAction::make()->authorizeIndividualRecords('delete'),
                 ]),
