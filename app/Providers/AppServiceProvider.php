@@ -5,6 +5,8 @@ namespace App\Providers;
 use Amzad\FilamentTranslatableGroup\TranslatableGroup;
 use App\Models\Admin;
 use App\Models\Correspondence;
+use App\Models\CorrespondenceAttachment;
+use App\Models\User;
 use App\Policies\ActivityPolicy;
 use BezhanSalleh\FilamentShield\Support\Utils;
 use BezhanSalleh\LanguageSwitch\LanguageSwitch;
@@ -31,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Override Cache::rememberForever to handle missing cache table during migrations
         $this->app->booting(function () {
-            if (!Schema::hasTable('cache')) {
+            if (! Schema::hasTable('cache')) {
                 // Temporarily use array cache during migrations
                 config(['cache.default' => 'array']);
             }
@@ -74,6 +76,13 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::policy(Activity::class, ActivityPolicy::class);
+
+        // Library front end (web guard). Unit/category limits are applied by the Gate::before above.
+        Gate::define('readCorrespondence', fn ($user, Correspondence $correspondence): bool => $user instanceof User
+            && $user->hasPermissionTo('view correspondence details'));
+        Gate::define('downloadCorrespondenceFile', fn ($user, CorrespondenceAttachment $attachment): bool => $user instanceof User
+            && $user->hasPermissionTo('download correspondence files')
+            && Gate::forUser($user)->allows('readCorrespondence', $attachment->correspondence));
 
         Column::configureUsing(function (Column $column): void {
             $column->translateLabel();

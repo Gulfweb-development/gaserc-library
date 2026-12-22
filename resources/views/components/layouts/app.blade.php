@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>{{ $title ?? setting("general.website_name.$lang") }}</title>
+    <title>{{ $title ?? (setting("general.website_name.$lang") ?: __('Correspondence Library')) }}</title>
 
     <script>
         window.lang = "{{ $lang }}";
@@ -14,12 +14,18 @@
     <!-- Favicon -->
     <link rel="apple-touch-icon" href="{{ asset('storage/' . setting('general.favicon')) }}">
     <link rel="shortcut icon" href="{{ asset('storage/' . setting('general.favicon')) }}" type="image/x-icon">
-    @vite('resources/js/app.js')
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
 
-<body @if ($lang == 'ar') dir="rtl" @endif>
-    {{ $slot }}
+<body @if ($lang == 'ar') dir="rtl" @endif class="min-h-screen bg-zinc-50 text-zinc-800 antialiased">
+    <x-library.header />
+    <main class="mx-auto max-w-6xl px-4 py-8">
+        @if (session('status'))
+            <p role="status" class="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{{ session('status') }}</p>
+        @endif
+        {{ $slot }}
+    </main>
     <script>
         window.addEventListener('show-toast', event => {
             const {

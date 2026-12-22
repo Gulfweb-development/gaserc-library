@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Admin;
 use App\Models\CorrespondenceAttachment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -15,7 +16,8 @@ class AttachmentFileController extends Controller
 {
     public function __invoke(Request $request, CorrespondenceAttachment $attachment): BinaryFileResponse
     {
-        Gate::authorize('view', $attachment);
+        // Panel admins go through the policy; library users need the download permission.
+        Gate::authorize($request->user() instanceof Admin ? 'view' : 'downloadCorrespondenceFile', $attachment);
 
         $media = $attachment->getFirstMedia('file');
         abort_unless($media, 404);

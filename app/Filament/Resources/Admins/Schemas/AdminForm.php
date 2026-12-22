@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Admins\Schemas;
 
+use App\Filament\Forms\AccessLimitSelect;
 use App\Models\Admin;
 use App\Support\AccessLog;
 use App\Support\SafeImage;
@@ -49,26 +50,11 @@ class AdminForm
                     ->multiple()
                     ->preload()
                     ->searchable(),
-                self::accessLimit('accessibleUnits', 'Limit to units'),
-                self::accessLimit('accessibleCategories', 'Limit to general categories'),
+                // Which letters the admin sees. Same rule as roles: super admins only, never their own.
+                ...array_map(
+                    fn (Select $limit) => $limit->visible(fn (?Admin $record): bool => Filament::auth()->user()->isSuperAdmin() && ! Filament::auth()->user()->is($record)),
+                    [AccessLimitSelect::make('accessibleUnits', 'Limit to units'), AccessLimitSelect::make('accessibleCategories', 'Limit to general categories')],
+                ),
             ]);
-    }
-
-    /** Which letters the admin sees; empty = all. Same rules as roles: super admins only, never their own, logged. */
-    private static function accessLimit(string $relation, string $label): Select
-    {
-        return Select::make($relation)
-            ->label($label)
-            ->helperText(__('Leave empty for no limit.'))
-            ->relationship($relation, 'name')
-            ->visible(fn (?Admin $record): bool => Filament::auth()->user()->isSuperAdmin() && ! Filament::auth()->user()->is($record))
-            ->saveRelationshipsUsing(function (Admin $record, ?array $state) use ($relation): void {
-                $old = $record->{$relation}()->pluck('name');
-                $record->{$relation}()->sync($state ?? []);
-                AccessLog::changed($record, $relation, $old, $record->{$relation}()->pluck('name'));
-            })
-            ->multiple()
-            ->preload()
-            ->searchable();
     }
 }

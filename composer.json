@@ -20,6 +20,7 @@
         "jacobtims/filament-logger": "^1.2",
         "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0",
+        "livewire/volt": "^1.11",
         "nnjeim/world": "^2.0",
         "shoaib06/filament-version-footer": "^1.0"
     },
