@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use Illuminate\Foundation\Auth\User as AuthUser;
 use App\Models\Correspondence;
 use Illuminate\Auth\Access\HandlesAuthorization;
-use Illuminate\Foundation\Auth\User as AuthUser;
 
 class CorrespondencePolicy
 {
     use HandlesAuthorization;
-
+    
     public function viewAny(AuthUser $authUser): bool
     {
         return $authUser->can('ViewAny:Correspondence');
@@ -19,7 +19,7 @@ class CorrespondencePolicy
 
     public function view(AuthUser $authUser, Correspondence $correspondence): bool
     {
-        return $authUser->can('View:Correspondence') && $this->withinLimits($authUser, $correspondence);
+        return $authUser->can('View:Correspondence');
     }
 
     public function create(AuthUser $authUser): bool
@@ -29,12 +29,12 @@ class CorrespondencePolicy
 
     public function update(AuthUser $authUser, Correspondence $correspondence): bool
     {
-        return $authUser->can('Update:Correspondence') && $this->withinLimits($authUser, $correspondence);
+        return $authUser->can('Update:Correspondence');
     }
 
     public function delete(AuthUser $authUser, Correspondence $correspondence): bool
     {
-        return $authUser->can('Delete:Correspondence') && $this->withinLimits($authUser, $correspondence);
+        return $authUser->can('Delete:Correspondence');
     }
 
     public function deleteAny(AuthUser $authUser): bool
@@ -44,12 +44,12 @@ class CorrespondencePolicy
 
     public function restore(AuthUser $authUser, Correspondence $correspondence): bool
     {
-        return $authUser->can('Restore:Correspondence') && $this->withinLimits($authUser, $correspondence);
+        return $authUser->can('Restore:Correspondence');
     }
 
     public function forceDelete(AuthUser $authUser, Correspondence $correspondence): bool
     {
-        return $authUser->can('ForceDelete:Correspondence') && $this->withinLimits($authUser, $correspondence);
+        return $authUser->can('ForceDelete:Correspondence');
     }
 
     public function forceDeleteAny(AuthUser $authUser): bool
@@ -64,7 +64,7 @@ class CorrespondencePolicy
 
     public function replicate(AuthUser $authUser, Correspondence $correspondence): bool
     {
-        return $authUser->can('Replicate:Correspondence') && $this->withinLimits($authUser, $correspondence);
+        return $authUser->can('Replicate:Correspondence');
     }
 
     public function reorder(AuthUser $authUser): bool
@@ -72,9 +72,4 @@ class CorrespondencePolicy
         return $authUser->can('Reorder:Correspondence');
     }
 
-    /** Per-account unit/category limits (see LimitsCorrespondenceAccess). */
-    private function withinLimits(AuthUser $authUser, Correspondence $correspondence): bool
-    {
-        return ! method_exists($authUser, 'canAccessCorrespondence') || $authUser->canAccessCorrespondence($correspondence);
-    }
 }

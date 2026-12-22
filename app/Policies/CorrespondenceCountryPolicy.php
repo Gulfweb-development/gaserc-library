@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use Illuminate\Foundation\Auth\User as AuthUser;
 use App\Models\CorrespondenceCountry;
 use Illuminate\Auth\Access\HandlesAuthorization;
-use Illuminate\Foundation\Auth\User as AuthUser;
 
 class CorrespondenceCountryPolicy
 {
     use HandlesAuthorization;
-
+    
     public function viewAny(AuthUser $authUser): bool
     {
         return $authUser->can('ViewAny:CorrespondenceCountry');
@@ -71,4 +71,5 @@ class CorrespondenceCountryPolicy
     {
         return $authUser->can('Reorder:CorrespondenceCountry');
     }
+
 }

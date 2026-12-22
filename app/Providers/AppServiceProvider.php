@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Amzad\FilamentTranslatableGroup\TranslatableGroup;
 use App\Models\Admin;
+use App\Models\Correspondence;
 use App\Policies\ActivityPolicy;
 use BezhanSalleh\FilamentShield\Support\Utils;
 use BezhanSalleh\LanguageSwitch\LanguageSwitch;
@@ -47,6 +48,12 @@ class AppServiceProvider extends ServiceProvider
         // Lives here, not in the policies, because shield:generate overwrites those.
         Gate::before(function ($user, string $ability, array $arguments): ?bool {
             $target = $arguments[0] ?? null;
+
+            // Unit/category limits: a letter outside them is off-limits for every ability (attachments and downloads included).
+            if ($target instanceof Correspondence && method_exists($user, 'canAccessCorrespondence') && ! $user->canAccessCorrespondence($target)) {
+                return false;
+            }
+
             $deletes = in_array($ability, ['delete', 'forceDelete'], true);
 
             if (! $deletes && $ability !== 'update') {
