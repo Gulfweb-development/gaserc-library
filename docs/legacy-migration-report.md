@@ -75,6 +75,15 @@ Tests: 105 passing (`php artisan test`).
 | Login and registration | Rate-limited: 5 failed logins per email and IP; 5 registrations per IP per hour. |
 | Front-end stack | Livewire 4 + Volt, Tailwind, Arabic and English with RTL. Translations are in `resources/lang/ar.json`. |
 
+### Forms, translations and exports (added 2026-12-23)
+
+| Decision | Detail |
+|---|---|
+| Tabbed forms | **Letters**: Letter / Classification / Thread. **Admins**: Account / Access (Access is shown to super admins only, never on their own account). **Users**: Account / Library access. **Lookups**: Arabic / English / Details. |
+| Lookup names in two languages | `name` stays the Arabic name (all legacy data); new optional `name_en`. Tables, selects, filters, the view page and the public site show the English name when the UI is English and fall back to Arabic. Letter subjects stay single-language. |
+| Table filters | Lookups: "In use" and "English name" (plus school year on Programs). Admins and Users: role. Letters already had filters. |
+| Excel / PDF export | Every admin table has an **Export** button. It exports exactly what the table shows: visible columns plus current filters, search and sort. Limited admins only export letters inside their limits. Excel has no limit (all 6,160 letters take about 4 s). PDF uses mPDF for Arabic shaping and right-to-left layout, and is capped at 2,000 rows because mPDF lays out about 110 rows per second. |
+
 ## 3. Needs manual handling
 
 ### Data clean-up
@@ -106,6 +115,7 @@ Tests: 105 passing (`php artisan test`).
 - [ ] **Letters that shared a filename.** 2,182 attachments share 767 names, for example `Scan.pdf` (13 letters) and `ورقة التعريف بالمؤتمر.pdf` (16). In the legacy system only the last upload survived, so most of these letters now show another letter's file. Review the letters you care about most and upload the correct file. The list comes from: `select name, count(*) from correspondence_attachments group by name having count(*) > 1`.
 - [ ] **2 letters pointed at deleted programs.** Letter `379` (legacy program 45) and `1-2021-24` (legacy program 33). The program was left empty; set the right one if known.
 - [ ] **1 reply reference matches no letter.** Letter `1-2026-1783` has `parent_code` "وزارة الخارجية ", which is a ministry name, not a letter number.
+- [ ] **Add English names to lookups.** Admin → Correspondence Settings → each lookup → English tab. Use the "English name" filter to find the ones still missing.
 - [ ] **Duplicate or odd lookup values** (kept as agreed). Merge them in the admin if wanted: two "المكتبة" general categories; non-country entries in Countries/parties; `DocumentType` values "pdf" and "jpg" (that table is unused).
 
 ### Accounts and access

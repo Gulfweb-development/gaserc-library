@@ -3,16 +3,22 @@
 namespace App\Filament\Resources\Lookups;
 
 use App\Filament\Resources\BaseResource;
+use App\Filament\Tables\TableExport;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\Column;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\BaseFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
@@ -38,6 +44,12 @@ abstract class LookupResource extends BaseResource
         return [];
     }
 
+    /** @return array<int, BaseFilter> */
+    protected static function extraFilters(): array
+    {
+        return [];
+    }
+
     /** Rows still referenced can't be deleted (foreign keys restrict it). */
     protected static function inUse(Model $record): bool
     {
@@ -47,9 +59,12 @@ abstract class LookupResource extends BaseResource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(1)->components([
-            TextInput::make('name')->required()->maxLength(500),
-            ...static::extraFields(),
-            Textarea::make('notes')->rows(3),
+            Tabs::make()->tabs([
+                Tab::make('Arabic')->schema([TextInput::make('name')->label('Name (Arabic)')->required()->maxLength(500)]),
+                // Optional: the English UI falls back to the Arabic name.
+                Tab::make('English')->schema([TextInput::make('name_en')->label('Name (English)')->maxLength(500)]),
+                Tab::make('Details')->schema([...static::extraFields(), Textarea::make('notes')->rows(3)]),
+            ]),
         ]);
     }
 
@@ -57,16 +72,30 @@ abstract class LookupResource extends BaseResource
     {
         return $table
             ->columns([
-                TextColumn::make('name')->searchable()->sortable(),
+                TextColumn::make('name')->label('Name (Arabic)')->searchable()->sortable(),
+                TextColumn::make('name_en')->label('Name (English)')->searchable()->sortable()->placeholder('—'),
                 ...static::extraColumns(),
                 TextColumn::make('correspondences_count')->counts('correspondences')->label('Correspondences')->sortable(),
                 TextColumn::make('notes')->limit(60)->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('name')
+            ->filters([
+                TernaryFilter::make('in_use')
+                    ->label('In use')
+                    ->queries(
+                        true: fn (Builder $query) => $query->has('correspondences'),
+                        false: fn (Builder $query) => $query->doesntHave('correspondences'),
+                    ),
+                TernaryFilter::make('has_english')
+                    ->label('English name')
+                    ->nullable()
+                    ->attribute('name_en'),
+                ...static::extraFilters(),
+            ])
             ->recordActions([
                 EditAction::make(),
                 DeleteAction::make()->hidden(fn (Model $record) => static::inUse($record)),
             ])
-            ->headerActions([CreateAction::make()]);
+            ->headerActions([CreateAction::make(), TableExport::make()]);
     }
 }

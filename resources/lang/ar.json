@@ -100,5 +100,21 @@
     "No account yet?": "ليس لديك حساب؟",
     "Already have an account?": "لديك حساب بالفعل؟",
     "Your account was created. An administrator will grant access to full records.": "تم إنشاء حسابك. سيمنحك المسؤول صلاحية الاطلاع على السجلات الكاملة.",
-    "Library access": "صلاحيات المكتبة"
+    "Library access": "صلاحيات المكتبة",
+    "Arabic": "العربية",
+    "English": "الإنجليزية",
+    "Details": "التفاصيل",
+    "Name (Arabic)": "الاسم (عربي)",
+    "Name (English)": "الاسم (إنجليزي)",
+    "In use": "مستخدم",
+    "English name": "الاسم الإنجليزي",
+    "Export": "تصدير",
+    "Excel": "إكسل",
+    "PDF": "PDF",
+    "Account": "الحساب",
+    "Access": "الصلاحيات",
+    "Yes": "نعم",
+    "No": "لا",
+    "Too many rows for PDF": "عدد الصفوف كبير جداً لملف PDF",
+    "The PDF export is limited to :max rows (this table has :count). Filter the table or use Excel.": "تصدير PDF محدود بـ :max صف (يحتوي الجدول على :count). قم بتصفية الجدول أو استخدم إكسل."
 }

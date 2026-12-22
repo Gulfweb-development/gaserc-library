@@ -11,9 +11,11 @@ use App\Policies\ActivityPolicy;
 use BezhanSalleh\FilamentShield\Support\Utils;
 use BezhanSalleh\LanguageSwitch\LanguageSwitch;
 use Filament\Forms\Components\Field;
+use Filament\Forms\Components\Select;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Tables\Columns\Column;
 use Filament\Tables\Filters\BaseFilter;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
@@ -90,6 +92,13 @@ class AppServiceProvider extends ServiceProvider
 
         Field::configureUsing(function (Field $field): void {
             $field->translateLabel();
+        });
+
+        // Relationship selects (and select filters, which use a Select inside) show lookup names in the UI language.
+        Select::configureUsing(function (Select $select): void {
+            $select->getOptionLabelFromRecordUsing(fn (Model $record, Select $component) => method_exists($record, 'localizedName')
+                ? $record->localizedName()
+                : $record->getAttribute($component->getRelationshipTitleAttribute()));
         });
 
         BaseFilter::configureUsing(function (BaseFilter $filter): void {

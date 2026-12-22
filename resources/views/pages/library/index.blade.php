@@ -51,9 +51,9 @@ new class extends Component
     public function with(): array
     {
         return [
-            'directions' => MessageType::orderBy('name')->pluck('name', 'id'),
-            'categories' => GeneralCategory::orderBy('name')->pluck('name', 'id'),
-            'years' => SchoolYear::orderByDesc('name')->pluck('name', 'id'),
+            'directions' => MessageType::orderBy('name')->get()->pluck('label', 'id'),
+            'categories' => GeneralCategory::orderBy('name')->get()->pluck('label', 'id'),
+            'years' => SchoolYear::orderByDesc('name')->get()->pluck('label', 'id'),
         ];
     }
 }; ?>
@@ -88,7 +88,7 @@ new class extends Component
                     <span class="flex-1 font-medium text-zinc-900">{{ $letter->subject }}</span>
                     <span class="flex shrink-0 items-center gap-2 text-sm text-zinc-500">
                         @if ($letter->messageType)
-                            <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs">{{ $letter->messageType->name }}</span>
+                            <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs">{{ $letter->messageType->label }}</span>
                         @endif
                         <span>{{ $letter->message_date?->format('Y-m-d') }}</span>
                     </span>

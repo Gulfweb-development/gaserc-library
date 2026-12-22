@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Admins\Tables;
 
+use App\Filament\Tables\TableExport;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -9,7 +10,9 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class AdminsTable
 {
@@ -25,8 +28,12 @@ class AdminsTable
                 TextColumn::make('mobile')->searchable(),
             ])
             ->filters([
-                //
+                SelectFilter::make('roles')
+                    ->relationship('roles', 'name', fn (Builder $query) => $query->where('guard_name', 'admin'))
+                    ->multiple()
+                    ->preload(),
             ])
+            ->headerActions([TableExport::make()])
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),

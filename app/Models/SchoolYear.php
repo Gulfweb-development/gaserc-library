@@ -2,13 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasLocalizedName;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // Legacy name: "Tournament" (دورة), values like "2023-2024".
 class SchoolYear extends Model
 {
-    protected $fillable = ['legacy_id', 'name', 'notes'];
+    use HasLocalizedName;
+
+    protected $fillable = ['legacy_id', 'name', 'name_en', 'notes'];
 
     public function programs(): HasMany
     {

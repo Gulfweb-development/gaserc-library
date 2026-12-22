@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Correspondences\Tables;
 
+use App\Filament\Tables\TableExport;
 use App\Models\CorrespondenceAttachment;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -22,12 +23,12 @@ class CorrespondencesTable
             ->columns([
                 TextColumn::make('code')->searchable()->sortable(),
                 TextColumn::make('subject')->searchable()->limit(70)->tooltip(fn ($record) => $record->subject)->wrap(),
-                TextColumn::make('messageType.name')->label('Direction')->badge(),
+                TextColumn::make('messageType.label')->label('Direction')->badge(),
                 TextColumn::make('message_date')->date()->sortable(),
                 TextColumn::make('side')->label('Sender / recipient')->searchable()->limit(40)->toggleable(),
-                TextColumn::make('generalCategory.name')->label('General category')->toggleable(),
-                TextColumn::make('country.name')->label('Country / party')->toggleable(),
-                TextColumn::make('schoolYear.name')->label('School year')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('generalCategory.label')->label('General category')->toggleable(),
+                TextColumn::make('country.label')->label('Country / party')->toggleable(),
+                TextColumn::make('schoolYear.label')->label('School year')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('barcode')->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('attachments_count')->counts('attachments')->label('Files')->sortable(),
             ])
@@ -53,6 +54,7 @@ class CorrespondencesTable
                         false: fn (Builder $q) => $q->whereDoesntHave('attachments', fn ($a) => $a->where('file_status', '!=', CorrespondenceAttachment::STATUS_OK)),
                     ),
             ])
+            ->headerActions([TableExport::make()])
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),

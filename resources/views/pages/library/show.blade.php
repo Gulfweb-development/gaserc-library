@@ -40,18 +40,18 @@ new class extends Component
     </div>
 
     <dl class="divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-white">
-        {!! $row('Direction', $correspondence->messageType?->name) !!}
+        {!! $row('Direction', $correspondence->messageType?->label) !!}
         {!! $row('Message date', $correspondence->message_date?->format('Y-m-d')) !!}
-        {!! $row('General category', $correspondence->generalCategory?->name) !!}
-        {!! $row('School year', $correspondence->schoolYear?->name) !!}
+        {!! $row('General category', $correspondence->generalCategory?->label) !!}
+        {!! $row('School year', $correspondence->schoolYear?->label) !!}
         @if ($full)
             {!! $row('Barcode', $correspondence->barcode) !!}
             {!! $row('Sender / recipient', $correspondence->side) !!}
-            {!! $row('Country / party', $correspondence->country?->name) !!}
-            {!! $row('Program', $correspondence->program?->name) !!}
-            {!! $row('Financial category', $correspondence->financialCategory?->name) !!}
-            {!! $row('Administrative category', $correspondence->administrativeCategory?->name) !!}
-            {!! $row('Units', $correspondence->units->pluck('name')->join('، ')) !!}
+            {!! $row('Country / party', $correspondence->country?->label) !!}
+            {!! $row('Program', $correspondence->program?->label) !!}
+            {!! $row('Financial category', $correspondence->financialCategory?->label) !!}
+            {!! $row('Administrative category', $correspondence->administrativeCategory?->label) !!}
+            {!! $row('Units', $correspondence->units->pluck('label')->join('، ')) !!}
         @endif
     </dl>
 

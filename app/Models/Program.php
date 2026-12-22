@@ -2,13 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasLocalizedName;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Program extends Model
 {
-    protected $fillable = ['legacy_id', 'school_year_id', 'code', 'name', 'notes'];
+    use HasLocalizedName;
+
+    protected $fillable = ['legacy_id', 'school_year_id', 'code', 'name', 'name_en', 'notes'];
 
     public function schoolYear(): BelongsTo
     {

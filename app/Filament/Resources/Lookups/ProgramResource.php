@@ -10,7 +10,6 @@ use Filament\Forms\Components\TextInput;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Table;
 
 class ProgramResource extends LookupResource
 {
@@ -30,15 +29,13 @@ class ProgramResource extends LookupResource
     {
         return [
             TextColumn::make('code')->searchable()->toggleable(),
-            TextColumn::make('schoolYear.name')->label('School year')->sortable(),
+            TextColumn::make('schoolYear.label')->label('School year'),
         ];
     }
 
-    public static function table(Table $table): Table
+    protected static function extraFilters(): array
     {
-        return parent::table($table)->filters([
-            SelectFilter::make('school_year_id')->relationship('schoolYear', 'name')->label('School year'),
-        ]);
+        return [SelectFilter::make('school_year_id')->relationship('schoolYear', 'name')->label('School year')];
     }
 
     public static function getPages(): array
