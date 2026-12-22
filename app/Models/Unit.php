@@ -3,29 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Unit extends Model
 {
-    protected $table = 'units';
+    protected $fillable = ['legacy_id', 'name', 'notes'];
 
-    protected $primaryKey = 'ID';
-
-    public $timestamps = false;
-
-    protected $fillable = [
-        'Name',
-    ];
-
-    protected function casts(): array
+    public function correspondences(): BelongsToMany
     {
-        return [
-            'ID' => 'integer',
-        ];
-    }
-
-    public function correspondences(): HasMany
-    {
-        return $this->hasMany(Correspondence::class, 'Unit_ID', 'ID');
+        return $this->belongsToMany(Correspondence::class);
     }
 }

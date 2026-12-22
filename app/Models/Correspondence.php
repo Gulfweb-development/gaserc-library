@@ -4,101 +4,88 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Correspondence extends Model
 {
-    protected $table = 'correspondence';
-
-    protected $primaryKey = 'ID';
-
-    public $timestamps = false;
-
     protected $fillable = [
-        'Create_Date',
-        'Code',
-        'BarCode',
-        'HasBarCode',
-        'HasAttachements',
-        'General_Category_ID',
-        'Message_Type_ID',
-        'Financial_Category_ID',
-        'Administrative_Category_ID',
-        'Tournament_ID',
-        'Has_General_Category',
-        'Has_Financial_Category',
-        'Has_Administrative_Category',
-        'Subject',
-        'Unit',
-        'Side',
-        'Country_ID',
-        'Program_ID',
-        'Has_Country',
-        'Parent_Code',
-        'Unit_ID',
-        'Message_Date',
+        'legacy_id',
+        'code',
+        'barcode',
+        'subject',
+        'side',
+        'message_date',
+        'message_type_id',
+        'general_category_id',
+        'financial_category_id',
+        'administrative_category_id',
+        'school_year_id',
+        'program_id',
+        'correspondence_country_id',
+        'parent_id',
+        'parent_code',
     ];
 
     protected function casts(): array
     {
         return [
-            'ID' => 'integer',
-            'Create_Date' => 'datetime',
-            'HasBarCode' => 'boolean',
-            'HasAttachements' => 'boolean',
-            'General_Category_ID' => 'integer',
-            'Message_Type_ID' => 'integer',
-            'Financial_Category_ID' => 'integer',
-            'Administrative_Category_ID' => 'integer',
-            'Tournament_ID' => 'integer',
-            'Has_General_Category' => 'boolean',
-            'Has_Financial_Category' => 'boolean',
-            'Has_Administrative_Category' => 'boolean',
-            'Country_ID' => 'integer',
-            'Program_ID' => 'integer',
-            'Has_Country' => 'boolean',
-            'Unit_ID' => 'integer',
-            'Message_Date' => 'datetime',
+            'message_date' => 'date',
         ];
-    }
-
-    public function administrativeCategory(): BelongsTo
-    {
-        return $this->belongsTo(AdministrativeCategory::class, 'Administrative_Category_ID', 'ID');
-    }
-
-    public function legacyCountry(): BelongsTo
-    {
-        return $this->belongsTo(LegacyCountry::class, 'Country_ID', 'ID');
-    }
-
-    public function financialCategory(): BelongsTo
-    {
-        return $this->belongsTo(FinancialCategory::class, 'Financial_Category_ID', 'ID');
-    }
-
-    public function generalCategory(): BelongsTo
-    {
-        return $this->belongsTo(GeneralCategory::class, 'General_Category_ID', 'ID');
     }
 
     public function messageType(): BelongsTo
     {
-        return $this->belongsTo(MessageType::class, 'Message_Type_ID', 'ID');
+        return $this->belongsTo(MessageType::class);
     }
 
-    public function tournament(): BelongsTo
+    public function generalCategory(): BelongsTo
     {
-        return $this->belongsTo(Tournament::class, 'Tournament_ID', 'ID');
+        return $this->belongsTo(GeneralCategory::class);
     }
 
-    public function unit(): BelongsTo
+    public function financialCategory(): BelongsTo
     {
-        return $this->belongsTo(Unit::class, 'Unit_ID', 'ID');
+        return $this->belongsTo(FinancialCategory::class);
     }
 
-    public function correspondenceAttachments(): HasMany
+    public function administrativeCategory(): BelongsTo
     {
-        return $this->hasMany(CorrespondenceAttachment::class, 'Correspondence_ID', 'ID');
+        return $this->belongsTo(AdministrativeCategory::class);
+    }
+
+    public function schoolYear(): BelongsTo
+    {
+        return $this->belongsTo(SchoolYear::class);
+    }
+
+    public function program(): BelongsTo
+    {
+        return $this->belongsTo(Program::class);
+    }
+
+    public function country(): BelongsTo
+    {
+        return $this->belongsTo(CorrespondenceCountry::class, 'correspondence_country_id');
+    }
+
+    public function units(): BelongsToMany
+    {
+        return $this->belongsToMany(Unit::class);
+    }
+
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(CorrespondenceAttachment::class);
+    }
+
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    public function replies(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id');
     }
 }

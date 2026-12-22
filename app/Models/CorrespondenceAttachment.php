@@ -7,32 +7,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CorrespondenceAttachment extends Model
 {
-    protected $table = 'correspondence_attachements';
-
-    protected $primaryKey = 'ID';
-
-    public $timestamps = false;
-
-    protected $hidden = [
-        'Attachement_File',
-    ];
-
-    protected $fillable = [
-        'Name',
-        'Attachement_File',
-        'Correspondence_ID',
-    ];
-
-    protected function casts(): array
-    {
-        return [
-            'ID' => 'integer',
-            'Correspondence_ID' => 'integer',
-        ];
-    }
+    protected $fillable = ['legacy_id', 'correspondence_id', 'name'];
 
     public function correspondence(): BelongsTo
     {
-        return $this->belongsTo(Correspondence::class, 'Correspondence_ID', 'ID');
+        return $this->belongsTo(Correspondence::class);
     }
 }
