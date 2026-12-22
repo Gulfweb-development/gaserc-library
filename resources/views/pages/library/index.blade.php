@@ -39,6 +39,7 @@ new class extends Component
             ->when(trim($this->search), fn ($q, $term) => $q->where(fn ($q) => $q
                 ->where('code', 'like', "%{$term}%")
                 ->orWhere('subject', 'like', "%{$term}%")
+                ->orWhere('subject_en', 'like', "%{$term}%")
                 ->orWhere('barcode', 'like', "%{$term}%")))
             ->when($this->direction, fn ($q, $id) => $q->where('message_type_id', $id))
             ->when($this->category, fn ($q, $id) => $q->where('general_category_id', $id))
@@ -85,7 +86,7 @@ new class extends Component
             <li wire:key="letter-{{ $letter->id }}">
                 <a href="{{ route('letters.show', $letter) }}" wire:navigate class="flex flex-col gap-1 px-4 py-3 hover:bg-zinc-50 sm:flex-row sm:items-center sm:gap-4">
                     <span class="w-32 shrink-0 font-mono text-sm text-zinc-500">{{ $letter->code }}</span>
-                    <span class="flex-1 font-medium text-zinc-900">{{ $letter->subject }}</span>
+                    <span class="flex-1 font-medium text-zinc-900">{{ $letter->localized('subject') }}</span>
                     <span class="flex shrink-0 items-center gap-2 text-sm text-zinc-500">
                         @if ($letter->messageType)
                             <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs">{{ $letter->messageType->label }}</span>

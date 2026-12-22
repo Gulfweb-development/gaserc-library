@@ -22,10 +22,13 @@ class CorrespondenceForm
                 Tab::make('Letter')->columns(2)->components([
                     TextInput::make('code')->required()->maxLength(100)->unique(ignoreRecord: true),
                     TextInput::make('barcode')->maxLength(100),
-                    TextInput::make('subject')->required()->maxLength(500)->columnSpanFull(),
+                    // Arabic and English side by side; English is optional (the English UI falls back to Arabic).
+                    TextInput::make('subject')->label('Subject (ar)')->required()->maxLength(500),
+                    TextInput::make('subject_en')->label('Subject (en)')->maxLength(500),
+                    TextInput::make('side')->label('Sender / recipient (ar)')->maxLength(500),
+                    TextInput::make('side_en')->label('Sender / recipient (en)')->maxLength(500),
                     Select::make('message_type_id')->relationship('messageType', 'name')->label('Direction')->required()->preload(),
                     DatePicker::make('message_date'),
-                    TextInput::make('side')->label('Sender / recipient')->maxLength(500)->columnSpanFull(),
                 ]),
                 Tab::make('Classification')->columns(2)->components([
                     Select::make('general_category_id')->relationship('generalCategory', 'name')->searchable()->preload(),

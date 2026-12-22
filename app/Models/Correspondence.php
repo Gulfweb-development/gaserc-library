@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslatedFields;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -11,12 +12,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Correspondence extends Model
 {
+    use HasTranslatedFields;
+
     protected $fillable = [
         'legacy_id',
         'code',
         'barcode',
         'subject',
+        'subject_en',
         'side',
+        'side_en',
         'message_date',
         'message_type_id',
         'general_category_id',

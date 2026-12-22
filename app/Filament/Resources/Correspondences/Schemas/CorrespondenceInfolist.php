@@ -23,10 +23,12 @@ class CorrespondenceInfolist
             Section::make(__('Letter'))->columns(2)->components([
                 TextEntry::make('code'),
                 TextEntry::make('barcode')->placeholder('—'),
-                TextEntry::make('subject')->columnSpanFull(),
+                TextEntry::make('subject')->label('Subject (ar)'),
+                TextEntry::make('subject_en')->label('Subject (en)')->placeholder('—'),
+                TextEntry::make('side')->label('Sender / recipient (ar)')->placeholder('—'),
+                TextEntry::make('side_en')->label('Sender / recipient (en)')->placeholder('—'),
                 TextEntry::make('messageType.label')->label('Direction')->badge(),
                 TextEntry::make('message_date')->date()->placeholder('—'),
-                TextEntry::make('side')->label('Sender / recipient')->placeholder('—')->columnSpanFull(),
             ]),
             Section::make(__('Classification'))->columns(2)->components([
                 TextEntry::make('generalCategory.label')->label('General category')->placeholder('—'),

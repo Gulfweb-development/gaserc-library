@@ -21,17 +21,21 @@ class AttachmentsRelationManager extends RelationManager
 
     public function form(Schema $schema): Schema
     {
-        return $schema->columns(1)->components([
+        return $schema->columns(2)->components([
             SpatieMediaLibraryFileUpload::make('file')
                 ->collection('file')
                 ->disk('local')
                 ->visibility('private')
                 ->preserveFilenames()
                 ->maxSize(150 * 1024)
-                ->required(),
+                ->required()
+                ->columnSpanFull(),
             TextInput::make('name')
-                ->label('File name')
+                ->label('File name (ar)')
                 ->helperText(__('Leave empty to use the uploaded file name.'))
+                ->maxLength(500),
+            TextInput::make('name_en')
+                ->label('File name (en)')
                 ->maxLength(500),
         ]);
     }
@@ -43,10 +47,11 @@ class AttachmentsRelationManager extends RelationManager
             ->modifyQueryUsing(fn (Builder $query) => $query->with('media'))
             ->columns([
                 TextColumn::make('name')
-                    ->label('File name')
+                    ->label('File name (ar)')
                     ->searchable()
                     ->url(fn (CorrespondenceAttachment $record) => $record->hasMedia('file') ? route('attachments.file', $record) : null)
                     ->openUrlInNewTab(),
+                TextColumn::make('name_en')->label('File name (en)')->searchable()->placeholder('—'),
                 TextColumn::make('file_status')
                     ->label('Status')
                     ->badge()

@@ -37,7 +37,7 @@ class CorrespondenceResource extends BaseResource
 
     public static function getGloballySearchableAttributes(): array
     {
-        return ['code', 'subject', 'barcode'];
+        return ['code', 'subject', 'subject_en', 'barcode'];
     }
 
     public static function form(Schema $schema): Schema

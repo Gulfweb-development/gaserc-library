@@ -42,7 +42,7 @@ test('the export uses the filtered table rows and visible columns', function () 
 
     expect($rows)->toHaveCount(1)
         ->and($rows[0])->toContain('913', 'اجتماع المجلس', '2024-01-05', 'Board of Trustees')
-        ->and($headings)->toContain('Code', 'Subject');
+        ->and($headings)->toContain('Code', 'Subject (ar)');
 });
 
 test('excel and pdf exports download', function (string $action, string $extension) {

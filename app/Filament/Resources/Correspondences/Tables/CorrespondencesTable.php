@@ -22,10 +22,12 @@ class CorrespondencesTable
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['messageType', 'generalCategory', 'country', 'schoolYear']))
             ->columns([
                 TextColumn::make('code')->searchable()->sortable(),
-                TextColumn::make('subject')->searchable()->limit(70)->tooltip(fn ($record) => $record->subject)->wrap(),
+                TextColumn::make('subject')->label('Subject (ar)')->searchable()->limit(70)->tooltip(fn ($record) => $record->subject)->wrap(),
+                TextColumn::make('subject_en')->label('Subject (en)')->searchable()->limit(70)->wrap()->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('messageType.label')->label('Direction')->badge(),
                 TextColumn::make('message_date')->date()->sortable(),
-                TextColumn::make('side')->label('Sender / recipient')->searchable()->limit(40)->toggleable(),
+                TextColumn::make('side')->label('Sender / recipient (ar)')->searchable()->limit(40)->toggleable(),
+                TextColumn::make('side_en')->label('Sender / recipient (en)')->searchable()->limit(40)->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('generalCategory.label')->label('General category')->toggleable(),
                 TextColumn::make('country.label')->label('Country / party')->toggleable(),
                 TextColumn::make('schoolYear.label')->label('School year')->toggleable(isToggledHiddenByDefault: true),

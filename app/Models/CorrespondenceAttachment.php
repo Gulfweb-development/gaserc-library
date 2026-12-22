@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslatedFields;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\MediaLibrary\HasMedia;
@@ -9,7 +10,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 
 class CorrespondenceAttachment extends Model implements HasMedia
 {
-    use InteractsWithMedia;
+    use HasTranslatedFields, InteractsWithMedia;
 
     public const STATUS_OK = 'ok';
 
@@ -17,7 +18,7 @@ class CorrespondenceAttachment extends Model implements HasMedia
 
     public const STATUS_DAMAGED = 'damaged';
 
-    protected $fillable = ['legacy_id', 'correspondence_id', 'name', 'file_status'];
+    protected $fillable = ['legacy_id', 'correspondence_id', 'name', 'name_en', 'file_status'];
 
     public function correspondence(): BelongsTo
     {

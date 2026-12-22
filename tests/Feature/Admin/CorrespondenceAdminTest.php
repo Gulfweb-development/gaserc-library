@@ -164,3 +164,28 @@ describe('attachment file route', function () {
         $this->actingAs(superAdmin(), 'admin')->get(route('attachments.file', $missing))->assertNotFound();
     });
 });
+
+test('a letter and its attachment save Arabic and English fields', function () {
+    $this->actingAs(superAdmin(), 'admin');
+
+    Livewire::test(CreateCorrespondence::class)
+        ->fillForm([
+            'code' => '920', 'message_type_id' => $this->outgoing->id,
+            'subject' => 'اجتماع المجلس', 'subject_en' => 'Board meeting',
+            'side' => 'وزارة التربية', 'side_en' => 'Ministry of Education',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $letter = Correspondence::where('code', '920')->firstOrFail();
+    expect($letter->only('subject_en', 'side_en'))->toBe(['subject_en' => 'Board meeting', 'side_en' => 'Ministry of Education']);
+
+    Livewire::test(AttachmentsRelationManager::class, ['ownerRecord' => $letter, 'pageClass' => EditCorrespondence::class])
+        ->callAction(TestAction::make('create')->table(), data: [
+            'file' => UploadedFile::fake()->create('minutes.pdf', 20, 'application/pdf'),
+            'name' => 'محضر.pdf', 'name_en' => 'Minutes.pdf',
+        ])
+        ->assertHasNoFormErrors();
+
+    expect($letter->attachments()->first()->only('name', 'name_en'))->toBe(['name' => 'محضر.pdf', 'name_en' => 'Minutes.pdf']);
+});

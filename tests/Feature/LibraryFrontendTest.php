@@ -158,3 +158,14 @@ test('admins grant staff access and limits from the users page', function () {
         ->and($user->accessibleUnits()->pluck('units.id')->all())->toBe([$this->research->id])
         ->and(Permission::where('guard_name', 'user')->count())->toBe(2);
 });
+
+test('the public pages show English text in English and fall back to Arabic', function () {
+    $this->letter->update(['subject' => 'اجتماع المجلس', 'subject_en' => 'Board meeting EN']);
+
+    session(['locale' => 'en']);
+    $this->get(route('letters.show', $this->letter))->assertSee('Board meeting EN')->assertDontSee('اجتماع المجلس');
+    $this->get(route('letters.show', $this->other))->assertSee('Bank transfer');
+
+    session(['locale' => 'ar']);
+    $this->get(route('letters.show', $this->letter))->assertSee('اجتماع المجلس');
+});

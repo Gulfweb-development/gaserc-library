@@ -36,7 +36,7 @@ new class extends Component
 
     <div>
         <p class="font-mono text-sm text-zinc-500">{{ $correspondence->code }}</p>
-        <h1 class="mt-1 text-2xl font-semibold text-zinc-900">{{ $correspondence->subject }}</h1>
+        <h1 class="mt-1 text-2xl font-semibold text-zinc-900">{{ $correspondence->localized('subject') }}</h1>
     </div>
 
     <dl class="divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-white">
@@ -46,7 +46,7 @@ new class extends Component
         {!! $row('School year', $correspondence->schoolYear?->label) !!}
         @if ($full)
             {!! $row('Barcode', $correspondence->barcode) !!}
-            {!! $row('Sender / recipient', $correspondence->side) !!}
+            {!! $row('Sender / recipient', $correspondence->localized('side')) !!}
             {!! $row('Country / party', $correspondence->country?->label) !!}
             {!! $row('Program', $correspondence->program?->label) !!}
             {!! $row('Financial category', $correspondence->financialCategory?->label) !!}
@@ -62,11 +62,11 @@ new class extends Component
                 <ul class="divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-white text-sm">
                     @if ($parent)
                         <li class="px-4 py-3"><span class="text-zinc-500">{{ __('Reply to') }}:</span>
-                            <a href="{{ route('letters.show', $parent) }}" wire:navigate class="text-zinc-900 underline">{{ $parent->code }} — {{ $parent->subject }}</a></li>
+                            <a href="{{ route('letters.show', $parent) }}" wire:navigate class="text-zinc-900 underline">{{ $parent->code }} — {{ $parent->localized('subject') }}</a></li>
                     @endif
                     @foreach ($replies as $reply)
                         <li class="px-4 py-3"><span class="text-zinc-500">{{ __('Reply') }}:</span>
-                            <a href="{{ route('letters.show', $reply) }}" wire:navigate class="text-zinc-900 underline">{{ $reply->code }} — {{ $reply->subject }}</a></li>
+                            <a href="{{ route('letters.show', $reply) }}" wire:navigate class="text-zinc-900 underline">{{ $reply->code }} — {{ $reply->localized('subject') }}</a></li>
                     @endforeach
                 </ul>
             </section>
@@ -78,10 +78,10 @@ new class extends Component
                 @forelse ($attachments as $attachment)
                     <li class="flex items-center justify-between gap-4 px-4 py-3">
                         @if ($canDownload && $attachment->hasMedia('file'))
-                            <a href="{{ route('library.file', $attachment) }}" target="_blank" class="text-zinc-900 underline">{{ $attachment->name }}</a>
+                            <a href="{{ route('library.file', $attachment) }}" target="_blank" class="text-zinc-900 underline">{{ $attachment->localized('name') }}</a>
                             <a href="{{ route('library.file', [$attachment, 'download' => 1]) }}" class="text-zinc-500 hover:text-zinc-900">{{ __('Download') }}</a>
                         @else
-                            <span>{{ $attachment->name }}</span>
+                            <span>{{ $attachment->localized('name') }}</span>
                             <span class="text-zinc-400">{{ $attachment->hasMedia('file') ? __('No download permission') : __('File missing') }}</span>
                         @endif
                     </li>
