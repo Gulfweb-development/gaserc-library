@@ -14,6 +14,11 @@ new class extends Component
 
     public bool $remember = false;
 
+    public function rendering($view): void
+    {
+        $view->title(__('Log in'));
+    }
+
     public function login(): void
     {
         $this->validate(['email' => ['required', 'email'], 'password' => ['required', 'string']]);
@@ -23,7 +28,7 @@ new class extends Component
             throw ValidationException::withMessages(['email' => __('auth.throttle', ['seconds' => $seconds = RateLimiter::availableIn($key), 'minutes' => ceil($seconds / 60)])]);
         }
 
-        if (! Auth::guard('user')->attempt(['email' => $this->email, 'password' => $this->password], $this->remember)) {
+        if (! Auth::guard('user')->attempt(['email' => $this->email, 'password' => $this->password, 'is_active' => true], $this->remember)) {
             RateLimiter::hit($key);
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }

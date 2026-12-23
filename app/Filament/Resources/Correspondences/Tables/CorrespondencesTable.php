@@ -7,11 +7,11 @@ use App\Models\CorrespondenceAttachment;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Support\Enums\Width;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
-use Filament\Support\Enums\Width;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -20,7 +20,7 @@ class CorrespondencesTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['messageType', 'generalCategory', 'country', 'schoolYear', 'attachments:id,correspondence_id']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['messageType', 'generalCategory', 'country', 'schoolYear', 'attachments:id,correspondence_id,name,name_en,file_status']))
             ->columns([
                 TextColumn::make('code')->searchable()->sortable(),
                 TextColumn::make('subject')->label('Subject (ar)')->searchable()->limit(40)->tooltip(fn ($record) => $record->subject),
@@ -70,7 +70,11 @@ class CorrespondencesTable
             ])
             ->filtersFormColumns(3)
             ->filtersFormWidth(Width::FourExtraLarge)
-            ->toolbarActions([TableExport::make()])
+            // Exports add a "File n" column per attachment: its name, linked to its download (missing files get no link).
+            ->toolbarActions([TableExport::make(fn ($record) => $record->attachments->map(fn (CorrespondenceAttachment $a) => [
+                ($a->localized('name') ?: '#'.$a->id).($a->file_status === CorrespondenceAttachment::STATUS_OK ? '' : ' ('.__('File missing').')'),
+                $a->file_status === CorrespondenceAttachment::STATUS_OK ? route('attachments.file', ['attachment' => $a->id, 'download' => 1]) : null,
+            ])->all())])
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),

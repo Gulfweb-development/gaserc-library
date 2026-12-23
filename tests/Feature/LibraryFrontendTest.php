@@ -5,6 +5,7 @@ use App\Models\Correspondence;
 use App\Models\MessageType;
 use App\Models\Unit;
 use App\Models\User;
+use App\Settings\ContactSettings;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
@@ -12,17 +13,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Livewire\Volt\Volt;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
 
 uses(RefreshDatabase::class);
 
 function staff(array $units = [], bool $download = true): User
 {
-    $user = User::factory()->create();
-    $download
-        ? $user->assignRole('staff')
-        : $user->givePermissionTo('view correspondence details');
+    $user = User::factory()->create(['access' => $units ? User::ACCESS_UNITS : User::ACCESS_FULL, 'can_download' => $download]);
     $user->accessibleUnits()->sync(collect($units)->pluck('id'));
 
     return $user;
@@ -138,6 +134,17 @@ test('users can log in and are throttled after repeated failures', function () {
     expect(Auth::guard('user')->check())->toBeFalse();
 });
 
+test('disabled users cannot log in and are signed out', function () {
+    $user = User::factory()->create(['email' => 'sara@example.com', 'password' => 'Secret-pass1', 'is_active' => false]);
+
+    Volt::test('auth.login')->set('email', 'sara@example.com')->set('password', 'Secret-pass1')->call('login')
+        ->assertHasErrors('email');
+    expect(Auth::guard('user')->check())->toBeFalse();
+
+    $this->actingAs($user, 'user')->get(route('dashboard'))->assertRedirect(route('login'));
+    expect(Auth::guard('user')->check())->toBeFalse();
+});
+
 test('users can log in with valid credentials', function () {
     User::factory()->create(['email' => 'sara@example.com', 'password' => 'Secret-pass1']);
 
@@ -147,20 +154,58 @@ test('users can log in with valid credentials', function () {
     expect(Auth::guard('user')->check())->toBeTrue();
 });
 
-test('admins grant staff access and limits from the users page', function () {
+test('admins set the access level and units from the users page', function () {
     Filament::setCurrentPanel(Filament::getPanel('admin'));
     $this->actingAs(superAdmin(), 'admin');
     $user = User::factory()->create();
+    $edit = fn () => Livewire::test(EditUser::class, ['record' => $user->getRouteKey()]);
 
-    Livewire::test(EditUser::class, ['record' => $user->getRouteKey()])
-        ->fillForm(['roles' => [Role::findByName('staff', 'user')->id], 'accessibleUnits' => [$this->research->id]])
-        ->call('save')
-        ->assertHasNoFormErrors();
+    $edit()->fillForm(['access' => User::ACCESS_UNITS, 'unit_ids' => []])->call('save')->assertHasFormErrors(['unit_ids']);
+    $edit()->fillForm(['access' => User::ACCESS_UNITS, 'unit_ids' => [$this->research->id], 'can_download' => true])
+        ->call('save')->assertHasNoFormErrors();
 
     $user->refresh();
-    expect($user->hasRole('staff'))->toBeTrue()
-        ->and($user->accessibleUnits()->pluck('units.id')->all())->toBe([$this->research->id])
-        ->and(Permission::where('guard_name', 'user')->count())->toBe(2);
+    expect($user->access)->toBe(User::ACCESS_UNITS)->and($user->can_download)->toBeTrue()
+        ->and($user->accessibleUnits()->pluck('units.id')->all())->toBe([$this->research->id]);
+
+    // Another level drops the stale unit limit.
+    $edit()->fillForm(['access' => User::ACCESS_FULL])->call('save')->assertHasNoFormErrors();
+    expect($user->fresh()->accessibleUnits()->count())->toBe(0);
+});
+
+test('unit-limited users can narrow the list to their units', function () {
+    $this->actingAs(staff(units: [$this->finance]), 'user');
+
+    Volt::test('library.index')
+        ->assertSee('Board meeting')
+        ->set('mine', '1')
+        ->assertSee('Bank transfer')
+        ->assertDontSee('Board meeting');
+});
+
+test('the footer shows the contact settings in the page language', function () {
+    $this->get(route('home'))->assertSee('Shamiya, Kuwait')->assertSee('tel:+96524830428', false)->assertSee('8:00 am – 2:00 pm');
+
+    app(ContactSettings::class)->fill([
+        'address_en' => "1 Test Road\nKuwait City",
+        'phones' => '+965 1111 2222',
+        'hours_en' => null,
+        'hours_ar' => null,
+    ])->save();
+
+    $this->get(route('home'))
+        ->assertSee('1 Test Road<br>', false)
+        ->assertSee('tel:+96511112222', false)
+        ->assertDontSee('24830428')
+        ->assertDontSee(__('Library work hours'));
+});
+
+test('pages are titled "page | site" with the default favicon', function () {
+    $site = setting('general.website_name') ?: config('app.name');
+
+    $this->get(route('home'))->assertSee("<title>{$site}</title>", false)->assertSee('images/brand/favicon.png');
+    $this->get(route('login'))->assertSee('<title>'.__('Log in')." | {$site}</title>", false);
+    $this->get(route('letters.show', $this->letter))->assertSee("<title>913 · Board meeting | {$site}</title>", false);
 });
 
 test('the dashboard needs a library login', function () {

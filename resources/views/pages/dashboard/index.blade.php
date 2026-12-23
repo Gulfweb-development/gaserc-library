@@ -7,6 +7,11 @@ new class extends Component
 {
     use SavesLetters;
 
+    public function rendering($view): void
+    {
+        $view->title(__('My dashboard'));
+    }
+
     public function with(): array
     {
         $user = auth('user')->user();

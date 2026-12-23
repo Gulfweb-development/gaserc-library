@@ -5,6 +5,7 @@ use App\Models\Correspondence;
 use App\Models\GeneralCategory;
 use App\Models\MessageType;
 use App\Models\SchoolYear;
+use App\Models\User;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 use Livewire\Volt\Component;
@@ -27,6 +28,10 @@ new class extends Component
 
     #[Url]
     public ?int $year = null;
+
+    // '1' = only letters in the logged-in user's units (users with "Selected units" access).
+    #[Url]
+    public string $mine = '';
 
     #[Url]
     public string $from = '';
@@ -58,7 +63,7 @@ new class extends Component
 
     public function clearFilters(bool $withSearch = false): void
     {
-        $this->reset(['direction', 'category', 'year', 'from', 'to', ...($withSearch ? ['search'] : [])]);
+        $this->reset(['direction', 'category', 'year', 'mine', 'from', 'to', ...($withSearch ? ['search'] : [])]);
         $this->resetPage();
     }
 
@@ -78,12 +83,21 @@ new class extends Component
             ->when($this->direction, fn ($q, $id) => $q->where('message_type_id', $id))
             ->when($this->category, fn ($q, $id) => $q->where('general_category_id', $id))
             ->when($this->year, fn ($q, $id) => $q->where('school_year_id', $id))
+            ->when($this->mine && $this->limitedUser(), fn ($q) => $q->visibleTo($this->limitedUser()))
             ->when($date($this->from), fn ($q, $d) => $q->whereDate('message_date', '>=', $d))
             ->when($date($this->to), fn ($q, $d) => $q->whereDate('message_date', '<=', $d))
             ->when($this->sort === 'old', fn ($q) => $q->orderBy('message_date')->orderBy('id'))
             ->when($this->sort === 'num', fn ($q) => $q->orderByDesc('code'))
             ->when(! in_array($this->sort, ['old', 'num']), fn ($q) => $q->orderByDesc('message_date')->orderByDesc('id'))
             ->paginate(12);
+    }
+
+    /** The logged-in user when their access is limited to units, else null. */
+    public function limitedUser(): ?User
+    {
+        $user = auth('user')->user();
+
+        return $user?->access === User::ACCESS_UNITS ? $user : null;
     }
 
     public function with(): array
@@ -105,6 +119,7 @@ new class extends Component
                 'direction' => $this->direction ? ($directions->firstWhere('id', $this->direction)?->name === 'صادر' ? __('Outgoing') : __('Incoming')) : null,
                 'category' => $categoryLabel,
                 'year' => $years[$this->year] ?? null,
+                'mine' => $this->mine && $this->limitedUser() ? __('My units') : null,
                 'from' => $this->from ? __('From date').' '.$this->from : null,
                 'to' => $this->to ? __('To date').' '.$this->to : null,
             ]),
@@ -116,7 +131,7 @@ new class extends Component
     $letters = $this->letters;
     $saved = $this->savedIds;
     $plain = ! $active && ! trim($search);
-    $loadingTargets = 'search,direction,category,year,from,to,sort,view,gotoPage,nextPage,previousPage,clearFilters,removeFilter';
+    $loadingTargets = 'search,direction,mine,category,year,from,to,sort,view,gotoPage,nextPage,previousPage,clearFilters,removeFilter';
 @endphp
 
 <div x-data="{ sheet: false }" @keydown.escape.window="sheet = false">
@@ -162,6 +177,17 @@ new class extends Component
                         @endforeach
                     </div>
                 </fieldset>
+
+                @if ($this->limitedUser())
+                    <fieldset>
+                        <legend class="lbl">{{ __('Show') }}</legend>
+                        <div class="seg">
+                            @foreach (['' => __('All letters'), '1' => __('My units')] as $value => $label)
+                                <label><input type="radio" name="mine" wire:model.live="mine" value="{{ $value }}"><span>{{ $label }}</span></label>
+                            @endforeach
+                        </div>
+                    </fieldset>
+                @endif
 
                 {{-- searchable category select (ARIA combobox); see resources/js/app.js "combo" --}}
                 <div class="combo" x-data="combo(@js($categoryOptions), @js(__('All categories')), {{ $total }})" x-modelable="value" wire:model.live="category"

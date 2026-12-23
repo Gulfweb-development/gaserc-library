@@ -63,8 +63,9 @@ class ImportLegacyUsers extends Command
     private function roleFor(?string $legacyRole, string $pages): string
     {
         return match (true) {
-            $legacyRole === 'Administrator', str_contains($pages, 'Setting') => 'administrator',
-            str_contains($pages, 'Correspondence'), $legacyRole === 'Employee' => 'employee',
+            // Legacy administrators become editors too: only super admins delete or manage admins.
+            $legacyRole === 'Administrator', str_contains($pages, 'Setting'),
+            str_contains($pages, 'Correspondence'), $legacyRole === 'Employee' => 'editor',
             default => 'viewer',
         };
     }
@@ -75,11 +76,9 @@ class ImportLegacyUsers extends Command
         $this->callSilently('shield:generate', ['--all' => true, '--option' => 'permissions', '--panel' => 'admin']);
 
         $lookupView = collect(self::LOOKUPS)->flatMap(fn ($m) => ["ViewAny:$m", "View:$m"]);
-        $lookupAll = collect(self::LOOKUPS)->flatMap(fn ($m) => ["ViewAny:$m", "View:$m", "Create:$m", "Update:$m", "Delete:$m"]);
 
         $sets = [
-            'administrator' => $lookupAll->merge(['ViewAny:Correspondence', 'View:Correspondence', 'Create:Correspondence', 'Update:Correspondence', 'Delete:Correspondence', 'DeleteAny:Correspondence']),
-            'employee' => $lookupView->merge(['ViewAny:Correspondence', 'View:Correspondence', 'Create:Correspondence', 'Update:Correspondence']),
+            'editor' => $lookupView->merge(['ViewAny:Correspondence', 'View:Correspondence', 'Create:Correspondence', 'Update:Correspondence']),
             'viewer' => $lookupView->merge(['ViewAny:Correspondence', 'View:Correspondence']),
         ];
 

@@ -27,17 +27,17 @@ beforeEach(function () {
 it('creates admins with roles mapped from legacy pages', function () {
     $this->artisan('legacy:import-users')->assertSuccessful();
 
-    expect(Admin::where('email', 'clerk@example.com')->first()->getRoleNames()->all())->toBe(['employee'])
-        ->and(Admin::where('email', 'boss@example.com')->first()->getRoleNames()->all())->toBe(['administrator'])
+    expect(Admin::where('email', 'clerk@example.com')->first()->getRoleNames()->all())->toBe(['editor'])
+        ->and(Admin::where('email', 'boss@example.com')->first()->getRoleNames()->all())->toBe(['editor'])
         ->and(Admin::where('email', 'reader@example.com')->first()->getRoleNames()->all())->toBe(['viewer'])
         // demo.com belongs to a third party: never imported.
         ->and(Admin::where('email', 'admin@demo.com')->exists())->toBeFalse()
         // Legacy hashes are not reused.
         ->and(Hash::check('legacy-hash', Admin::where('email', 'boss@example.com')->value('password')))->toBeFalse();
 
-    $employee = Role::findByName('employee', 'admin');
-    expect($employee->hasPermissionTo('Update:Correspondence'))->toBeTrue()
-        ->and($employee->hasPermissionTo('Delete:Correspondence'))->toBeFalse()
+    $editor = Role::findByName('editor', 'admin');
+    expect($editor->hasPermissionTo('Update:Correspondence'))->toBeTrue()
+        ->and($editor->hasPermissionTo('Delete:Correspondence'))->toBeFalse()
         ->and(Role::findByName('viewer', 'admin')->hasPermissionTo('Update:Correspondence'))->toBeFalse();
 });
 

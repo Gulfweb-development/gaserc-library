@@ -4,6 +4,11 @@ use Livewire\Volt\Component;
 
 new class extends Component
 {
+    public function rendering($view): void
+    {
+        $view->title(__('Search history'));
+    }
+
     public function clear(): void
     {
         auth('user')->user()->searchHistories()->delete();

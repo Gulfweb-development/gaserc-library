@@ -1,5 +1,10 @@
 @php
-    $email = setting('contact.email') ?: 'gaserc@gaserc.org';
+    // Admin → Settings → Contact information. Seeded with the original wording; an empty field hides its row.
+    $contact = app(\App\Settings\ContactSettings::class);
+    $email = $contact->email ?: 'gaserc@gaserc.org';
+    $address = $contact->lines('address');
+    $phones = \App\Settings\ContactSettings::split($contact->phones);
+    $hours = $contact->lines('hours');
 @endphp
 
 <footer class="ftr on-navy">
@@ -9,18 +14,24 @@
         <div>
             <h2>{{ __('Contact us') }}</h2>
             <ul>
-                <li><x-library.icon name="pin" /><span>{{ __('Yousef Ibrahim Al-Ghanim Street, Block 3, Shamiya, Kuwait') }}<br>{{ __('P.O. Box 12580, Shamiya 71656') }}</span></li>
+                @if ($address)
+                    <li><x-library.icon name="pin" /><span>@foreach ($address as $line){{ $line }}@if (! $loop->last)<br>@endif @endforeach</span></li>
+                @endif
                 <li><x-library.icon name="mail" /><a href="mailto:{{ $email }}">{{ $email }}</a></li>
-                <li><x-library.icon name="tel" /><span><a class="num" href="tel:+96524830428">+965 24830428</a><br><a class="num" href="tel:+96524830499">+965 24830499</a></span></li>
+                @if ($phones)
+                    <li><x-library.icon name="tel" /><span>@foreach ($phones as $phone)<a class="num" href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}" dir="ltr">{{ $phone }}</a>@if (! $loop->last)<br>@endif @endforeach</span></li>
+                @endif
             </ul>
         </div>
 
-        <div class="hrs">
-            <h2>{{ __('Library work hours') }}</h2>
-            <p>{{ __('Sunday to Thursday') }}</p>
-            <b>{{ __('8:00 am – 2:00 pm') }}</b>
-            <p>{{ __('Friday and Saturday: closed') }}</p>
-        </div>
+        @if ($hours)
+            <div class="hrs">
+                <h2>{{ __('Library work hours') }}</h2>
+                @foreach ($hours as $line)
+                    @if ($loop->index === 1)<b>{{ $line }}</b>@else<p>{{ $line }}</p>@endif
+                @endforeach
+            </div>
+        @endif
 
         <div>
             <h2>{{ __('Quick links') }}</h2>

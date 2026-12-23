@@ -8,6 +8,11 @@ new class extends Component
 {
     use SavesLetters, WithPagination;
 
+    public function rendering($view): void
+    {
+        $view->title(__('Saved letters'));
+    }
+
     public function with(): array
     {
         return ['letters' => auth('user')->user()->savedLetters()->with('messageType')->paginate(20)];

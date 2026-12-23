@@ -22,6 +22,11 @@ new class extends Component
 
     public bool $terms = false;
 
+    public function rendering($view): void
+    {
+        $view->title(__('Create an account'));
+    }
+
     public function register(): void
     {
         $key = 'register|'.request()->ip();

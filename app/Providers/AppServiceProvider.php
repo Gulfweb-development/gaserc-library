@@ -8,6 +8,7 @@ use App\Models\Correspondence;
 use App\Models\CorrespondenceAttachment;
 use App\Models\User;
 use App\Policies\ActivityPolicy;
+use App\Settings\MailSettings;
 use BezhanSalleh\FilamentShield\Support\Utils;
 use BezhanSalleh\LanguageSwitch\LanguageSwitch;
 use Filament\Forms\Components\Field;
@@ -49,6 +50,15 @@ class AppServiceProvider extends ServiceProvider
     {
         Password::defaults(fn () => Password::min(10)->letters()->mixedCase()->numbers());
 
+        // SMTP saved under Admin → Settings → Email overrides .env, applied only when mail is first used.
+        $this->callAfterResolving('mail.manager', function (): void {
+            try {
+                app(MailSettings::class)->apply();
+            } catch (\Throwable) {
+                // Settings table not migrated yet: keep .env mail config.
+            }
+        });
+
         // Lives here, not in the policies, because shield:generate overwrites those.
         Gate::before(function ($user, string $ability, array $arguments): ?bool {
             $target = $arguments[0] ?? null;
@@ -69,7 +79,9 @@ class AppServiceProvider extends ServiceProvider
             if ($target instanceof Admin) {
                 $forbidden = ($deletes && $user->is($target)) || ($target->isSuperAdmin() && ! $isSuperAdmin);
             } elseif ($target instanceof Role) {
-                $forbidden = $target->name === Utils::getSuperAdminName() && ($deletes || ! $isSuperAdmin);
+                // The admin form offers exactly these roles, so they can't be deleted.
+                $forbidden = ($target->name === Utils::getSuperAdminName() && ($deletes || ! $isSuperAdmin))
+                    || ($deletes && in_array($target->name, ['editor', 'viewer'], true));
             } else {
                 $forbidden = false;
             }
@@ -81,9 +93,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Library front end (web guard). Unit/category limits are applied by the Gate::before above.
         Gate::define('readCorrespondence', fn ($user, Correspondence $correspondence): bool => $user instanceof User
-            && $user->hasPermissionTo('view correspondence details'));
+            && $user->canReadDetails());
         Gate::define('downloadCorrespondenceFile', fn ($user, CorrespondenceAttachment $attachment): bool => $user instanceof User
-            && $user->hasPermissionTo('download correspondence files')
+            && $user->can_download
             && Gate::forUser($user)->allows('readCorrespondence', $attachment->correspondence));
 
         Column::configureUsing(function (Column $column): void {

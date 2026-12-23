@@ -15,6 +15,11 @@ new class extends Component
 
     public string $locale = '';
 
+    public function rendering($view): void
+    {
+        $view->title(__('Profile'));
+    }
+
     public function mount(): void
     {
         $user = auth('user')->user();

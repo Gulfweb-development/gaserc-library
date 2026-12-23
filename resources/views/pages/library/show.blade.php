@@ -16,6 +16,11 @@ new class extends Component
     /** Index of the attachment shown in the viewer. */
     public int $att = 0;
 
+    public function rendering($view): void
+    {
+        $view->title($this->correspondence->code.' · '.$this->correspondence->localized('subject'));
+    }
+
     public function mount(): void
     {
         auth('user')->user()?->markLetter($this->correspondence, 'viewed_at');
@@ -40,7 +45,7 @@ new class extends Component
 
         return [
             'full' => $full,
-            'canDownload' => $full && $user?->hasPermissionTo('download correspondence files'),
+            'canDownload' => $full && $user?->can_download,
             'parent' => $full ? $letter->parent()->visibleTo($user)->first() : null,
             'replies' => $full ? $letter->replies()->visibleTo($user)->orderBy('message_date')->get() : collect(),
             'attachments' => $attachments,
@@ -66,6 +71,7 @@ new class extends Component
         '<div><dt>'.e(__($label)).'</dt><dd>'.($html ? $value : e($value)).'</dd></div>';
     $current = $attachments[$att] ?? null;
     $media = $current?->getFirstMedia('file');
+    $contact = 'mailto:'.(setting('contact.email') ?: 'gaserc@gaserc.org').'?subject='.rawurlencode(__('Letter :n', ['n' => $letter->code]));
 @endphp
 
 <div>
@@ -83,9 +89,18 @@ new class extends Component
             <header class="d-head">
                 <div class="d-ref"><span class="ref num">{{ $letter->code }}</span><x-library.badge :letter="$letter" /></div>
                 <h1>{{ $letter->localized('subject') }}</h1>
-                <div class="d-acts" x-data>
+                {{-- Clipboard API exists only on HTTPS/localhost; execCommand covers plain HTTP. --}}
+                <div class="d-acts" x-data="{ copy(text) {
+                    if (navigator.clipboard) return navigator.clipboard.writeText(text);
+                    const t = document.createElement('textarea');
+                    t.value = text; t.readOnly = true; t.style.position = 'fixed'; t.style.opacity = '0';
+                    document.body.append(t); t.select();
+                    const ok = document.execCommand('copy');
+                    t.remove();
+                    return ok ? Promise.resolve() : Promise.reject();
+                } }">
                     <button type="button" class="btn btn-navy"
-                        @click="navigator.clipboard.writeText(@js($letter->code)).then(() => $dispatch('show-toast', { message: @js(__('Copied :n', ['n' => $letter->code])) }), () => $dispatch('show-toast', { message: @js(__('Copying was blocked. The number is :n', ['n' => $letter->code])) }))">
+                        @click="copy(@js($letter->code)).then(() => $dispatch('show-toast', { message: @js(__('Copied :n', ['n' => $letter->code])) }), () => $dispatch('show-toast', { message: @js(__('Copying was blocked. The number is :n', ['n' => $letter->code])) }))">
                         <x-library.icon name="copy" />{{ __('Copy number') }}
                     </button>
                     <button type="button" class="btn btn-line" wire:click="toggleSave({{ $letter->id }})" aria-pressed="{{ $saved ? 'true' : 'false' }}">
@@ -117,6 +132,7 @@ new class extends Component
                         {!! $row('Units', $letter->units->pluck('label')->join('، ')) !!}
                     @endif
                 </dl>
+                <p style="margin-top:16px"><a class="btn btn-text" href="{{ $contact }}"><x-library.icon name="mail" />{{ __('Questions about this letter? Contact us') }}</a></p>
             </section>
 
             <div class="attach" style="display:grid;gap:24px">
@@ -183,9 +199,10 @@ new class extends Component
                         @endif
                     </div>
                 @else
+                    {{-- blurred sheet behind, message card centred on top --}}
                     <div class="v-stage locked">
-                        <div style="display:grid;gap:22px;width:100%">
-                            <x-library.letter.paper :letter="$letter" />
+                        <x-library.letter.paper :letter="$letter" />
+                        <div class="lock-card">
                             @if (! $full)
                                 @guest('user')
                                     <x-library.empty-state :title="__('Log in to see the full record and its files.')">
@@ -193,10 +210,14 @@ new class extends Component
                                         <a class="btn btn-line" href="{{ route('register') }}" wire:navigate>{{ __('Register') }}</a>
                                     </x-library.empty-state>
                                 @else
-                                    <x-library.empty-state :title="__('Your account does not have access to the full record and its files. Please contact the administrator.')" />
+                                    <x-library.empty-state :title="__('Your account does not have access to the full record and its files. Please contact the administrator.')">
+                                        <a class="btn btn-navy" href="{{ $contact }}"><x-library.icon name="mail" />{{ __('Contact us') }}</a>
+                                    </x-library.empty-state>
                                 @endguest
                             @elseif (! $canDownload && $attachments->isNotEmpty())
-                                <x-library.empty-state :title="__('No download permission')" />
+                                <x-library.empty-state :title="__('No download permission')">
+                                    <a class="btn btn-navy" href="{{ $contact }}"><x-library.icon name="mail" />{{ __('Contact us') }}</a>
+                                </x-library.empty-state>
                             @elseif ($current && ! $media)
                                 <x-library.empty-state :title="__('File missing')" />
                             @endif

@@ -1,8 +1,16 @@
 /* Breakpoints: 1219 header → drawer, 1020 filters → bottom sheet, 760 phone, 560 small phone. */
+@media (min-width: 1300px) {
+    /* desktop header: logo | centred menu | tools. minmax(0,…) keeps the side columns equal in both languages. */
+    .hdr-in { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+    .logo { justify-self: start; }
+    .nav { margin: 0; }
+    .hdr-tools { justify-self: end; margin: 0; }
+}
+
 @media (max-width: 1219px) {
     .logo img { height: 76px; }
     .compact .logo img { height: 56px; }
-    .burger { display: inline-grid; }
+    .hdr .burger { display: inline-grid; }
     .hdr-tools { margin-inline-start: auto; }
     .hdr-in { position: static; }
     .hdr .nav { display: none; position: absolute; inset: calc(100% + 2px) 0 auto; background: var(--navy); padding: 12px var(--gut) 24px; box-shadow: var(--shadow-lg); max-height: calc(100vh - var(--hdr-sm)); overflow: auto; }

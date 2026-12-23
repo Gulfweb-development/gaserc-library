@@ -11,6 +11,7 @@ use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -53,6 +54,45 @@ test('excel and pdf exports download', function (string $action, string $extensi
         ->assertFileDownloaded(contentType: null)
         ->assertHasNoErrors();
 })->with([['exportExcel', 'xlsx'], ['exportPdf', 'pdf']]);
+
+test('the excel export links each letter to its files and never runs cell text as a formula', function () {
+    $this->actingAs(superAdmin(), 'admin');
+    Storage::fake('local');
+    $this->letter->update(['subject' => '=1+1']);
+    $a = $this->letter->attachments()->create(['name' => 'a.pdf', 'file_status' => 'ok']);
+    $this->letter->attachments()->create(['name' => 'gone.pdf', 'file_status' => 'missing']);
+    $single = $this->other->attachments()->create(['name' => 'c.pdf', 'file_status' => 'ok']);
+
+    // through the table's own Export → Excel action, so the letters' per-file columns are included
+    $page = Livewire::test(ListCorrespondences::class)->instance();
+    $excel = collect(collect($page->getTable()->getToolbarActions())->first()->getActions())->first(fn ($a) => $a->getName() === 'exportExcel');
+    $response = $excel->call(['livewire' => $page]);
+
+    $zip = new ZipArchive;
+    $zip->open($response->getFile()->getPathname());
+    $sheet = $zip->getFromName('xl/worksheets/sheet1.xml');
+    $zip->close();
+
+    expect($sheet)
+        ->toContain('HYPERLINK(&quot;'.route('attachments.zip', $this->letter))
+        ->toContain('HYPERLINK(&quot;'.e(route('attachments.file', ['attachment' => $single->id, 'download' => 1])))
+        // cached text so Excel shows the link before recalculating (Protected View)
+        ->toMatch('#t="str"><f>HYPERLINK\(&quot;[^<]*&quot;,&quot;2&quot;\)</f><v>2</v></c>#')
+        // one "Attachments" column: each file's name linked to its own download; missing files unlinked
+        ->toContain('>Attachments<')->not->toContain('File 1')
+        ->toContain('HYPERLINK(&quot;'.e(route('attachments.file', ['attachment' => $a->id, 'download' => 1])).'&quot;,&quot;a.pdf&quot;)</f><v>a.pdf</v>')
+        ->not->toContain('attachments/'.($a->id + 1).'?')
+        ->toContain('=1+1')
+        ->not->toContain('<f>1+1</f>');
+
+    // first file on the letter's row, the second on its own row right below with the letter's cells empty
+    preg_match_all('#<row r="(\d+)"[^>]*>(.*?)</row>#s', $sheet, $m);
+    $row = fn (string $text) => collect($m[2])->search(fn ($xml) => str_contains($xml, $text));
+    expect($row('a.pdf'))->toBe($row('=1+1'))
+        ->and($row('gone.pdf ('.__('File missing').')'))->toBe($row('a.pdf') + 1)
+        ->and($m[2][$row('gone.pdf')])->not->toContain('913')
+        ->and($row('c.pdf'))->toBe($row('Invoice'));
+});
 
 test('exports respect the admin unit limits', function () {
     $this->artisan('shield:generate', ['--all' => true, '--option' => 'permissions', '--panel' => 'admin']);

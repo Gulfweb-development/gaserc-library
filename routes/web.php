@@ -2,9 +2,13 @@
 
 use App\Http\Controllers\AttachmentFileController;
 use App\Http\Controllers\CorrespondenceZipController;
+use App\Settings\SeoSettings;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
+
+// Built from Admin → Settings → SEO (replaces the old static public/robots.txt).
+Route::get('robots.txt', fn () => response(app(SeoSettings::class)->robotsTxt(), 200, ['Content-Type' => 'text/plain']))->name('robots');
 
 // Library front end: public details for everyone; full details and files for staff.
 Volt::route('/', 'library.index')->name('home');

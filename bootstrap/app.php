@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\LogoutInactiveUser;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SecurityHeaders::class);
         $middleware->web([
             SetLocale::class,
+            LogoutInactiveUser::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
