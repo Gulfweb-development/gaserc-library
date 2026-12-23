@@ -83,7 +83,8 @@ return [
     */
 
     'panel_user' => [
-        'enabled' => true,
+        // Off: admins get one of super_admin / editor / viewer instead.
+        'enabled' => false,
         'name' => 'panel_user',
     ],
 

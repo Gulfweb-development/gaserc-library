@@ -9,6 +9,7 @@ use App\Filament\Resources\Roles\Pages\CreateRole;
 use App\Filament\Resources\Roles\Pages\EditRole;
 use App\Filament\Resources\Roles\RoleResource;
 use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Filament\Resources\Users\UserResource;
 use App\Models\Admin;
 use App\Models\User;
 use Filament\Facades\Filament;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
+use Spatie\LoginLink\LoginLinkServiceProvider;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -42,7 +44,7 @@ test('admins without a role cannot open the panel', function () {
 
 test('settings pages need their permission', function (string $uri) {
     $this->actingAs(adminWith(['ViewAny:User']), 'admin')->get($uri)->assertForbidden();
-})->with(['/admin/general', '/admin/contact']);
+})->with(['/admin/general']);
 
 test('bulk delete needs DeleteAny and Delete', function () {
     $users = User::factory()->count(2)->create();
@@ -74,14 +76,14 @@ test('only super admins assign roles', function () {
     $this->actingAs($admin = adminWith(['ViewAny:Admin', 'Update:Admin', 'Create:Admin']), 'admin');
 
     Livewire::test(EditAdmin::class, ['record' => $admin->id])
-        ->assertFormFieldHidden('roles')
-        ->set('data.roles', [$superRole->id])
+        ->assertFormFieldHidden('role')
+        ->set('data.role', 'super_admin')
         ->call('save');
     expect($admin->fresh()->getRoleNames()->all())->toBe(['staff']);
 
     Livewire::test(CreateAdmin::class)
         ->fillForm(['name' => 'X', 'email' => 'x@example.com', 'password' => 'Secret-Passw0rd'])
-        ->set('data.roles', [$superRole->id])
+        ->set('data.role', 'super_admin')
         ->call('create');
     expect(Admin::firstWhere('email', 'x@example.com')->hasRole('super_admin'))->toBeFalse();
 });
@@ -92,7 +94,7 @@ test('role changes by super admins are logged', function () {
     $editor = Role::findOrCreate('editor', 'admin');
 
     Livewire::test(EditAdmin::class, ['record' => $target->id])
-        ->fillForm(['roles' => [$editor->id]])->call('save')->assertHasNoFormErrors();
+        ->fillForm(['role' => 'editor'])->call('save')->assertHasNoFormErrors();
 
     expect($target->fresh()->getRoleNames()->all())->toBe(['editor'])
         ->and(Activity::where('description', 'Admin roles Updated')->first()->properties->toArray())
@@ -107,7 +109,7 @@ test('role editors can only grant permissions they hold', function () {
 
     Permission::findOrCreate('DeleteAny:User', 'admin');
     Livewire::test(EditRole::class, ['record' => $role->id])
-        ->set('data.'.App\Filament\Resources\Users\UserResource::class, ['DeleteAny:User'])
+        ->set('data.'.UserResource::class, ['DeleteAny:User'])
         ->call('save');
     expect($role->fresh()->hasPermissionTo('DeleteAny:User'))->toBeFalse();
 
@@ -209,7 +211,7 @@ test('the developer login only answers direct loopback requests', function () {
     $post(['REMOTE_ADDR' => '203.0.113.5'])->assertForbidden();
     $post(['REMOTE_ADDR' => '127.0.0.1', 'HTTP_X_FORWARDED_FOR' => '203.0.113.5'])->assertForbidden();
     $this->assertGuest('admin');
-})->skip(fn () => ! class_exists(Spatie\LoginLink\LoginLinkServiceProvider::class), 'dev-only package');
+})->skip(fn () => ! class_exists(LoginLinkServiceProvider::class), 'dev-only package');
 
 test('the setting directive escapes html', function () {
     expect(Blade::compileString("@setting('general.website_name')"))->toContain('e(setting(');

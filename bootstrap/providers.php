@@ -1,7 +1,13 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use App\Providers\Filament\AdminPanelProvider;
+use App\Providers\ResponseMacroServiceProvider;
+use App\Providers\VoltServiceProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
-    App\Providers\Filament\AdminPanelProvider::class,
-    App\Providers\ResponseMacroServiceProvider::class,
+    AppServiceProvider::class,
+    AdminPanelProvider::class,
+    ResponseMacroServiceProvider::class,
+    VoltServiceProvider::class,
 ];

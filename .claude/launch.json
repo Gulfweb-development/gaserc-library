@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "laravel",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "set APP_URL=http://localhost:8000&& php artisan serve --port=8000"],
+      "port": 8000
+    }
+  ]
+}

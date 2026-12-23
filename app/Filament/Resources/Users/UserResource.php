@@ -22,6 +22,19 @@ class UserResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    // Counts new registrations an admin has not yet approved or rejected.
+    public static function getNavigationBadge(): ?string
+    {
+        $count = User::whereNull('reviewed_at')->count();
+
+        return $count ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return __('Waiting for approval');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return UserForm::configure($schema);

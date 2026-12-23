@@ -2,40 +2,24 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasLocalizedName;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Program extends Model
 {
-    protected $table = 'programs';
+    use HasLocalizedName;
 
-    protected $primaryKey = 'ID';
+    protected $fillable = ['legacy_id', 'school_year_id', 'code', 'name', 'name_en', 'notes', 'notes_en'];
 
-    public $timestamps = false;
-
-    protected $fillable = [
-        'Code',
-        'Name',
-        'Notes',
-        'Tournament_ID',
-    ];
-
-    protected function casts(): array
+    public function schoolYear(): BelongsTo
     {
-        return [
-            'ID' => 'integer',
-            'Tournament_ID' => 'integer',
-        ];
+        return $this->belongsTo(SchoolYear::class);
     }
 
-    public function tournament(): BelongsTo
+    public function correspondences(): HasMany
     {
-        return $this->belongsTo(Tournament::class, 'Tournament_ID', 'ID');
-    }
-
-    public function archives(): HasMany
-    {
-        return $this->hasMany(Archive::class, 'Program_ID', 'ID');
+        return $this->hasMany(Correspondence::class);
     }
 }

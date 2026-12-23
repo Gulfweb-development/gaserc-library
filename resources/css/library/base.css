@@ -1,0 +1,19 @@
+/* Base: typography, focus, bidi helpers. Loaded after Tailwind preflight. */
+html { scroll-padding-top: calc(var(--hdr-sm) + 16px); -webkit-text-size-adjust: 100%; }
+body.library { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.7 "Cairo", Tahoma, "Segoe UI", sans-serif; overflow-x: clip; }
+.library :is(h1, h2, h3) { margin: 0; color: var(--navy); font-weight: 800; line-height: 1.35; text-wrap: balance; }
+.library a { color: var(--blue); }
+.library button { cursor: pointer; }
+svg.i { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+[dir=rtl] .flip { transform: scaleX(-1); }
+.library :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.on-navy :focus-visible { box-shadow: 0 0 0 2px var(--gold-l); outline-offset: 3px; }
+main:focus { outline: 0; }
+.wrap { width: 100%; max-width: calc(var(--wrap) + 2 * var(--gut)); margin-inline: auto; padding-inline: var(--gut); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; letter-spacing: .02em; unicode-bidi: isolate; direction: ltr; display: inline-block; }
+.ar { direction: rtl; unicode-bidi: isolate; }   /* archive data stays Arabic… */
+[dir=ltr] .ar { text-align: left; }              /* …but aligns with the page  */
+[x-cloak] { display: none !important; }
+.skip { position: fixed; inset-inline-start: 16px; top: -80px; z-index: 200; background: #fff; color: var(--navy); padding: 10px 20px; border-radius: var(--r-pill); box-shadow: var(--shadow-lg); font-weight: 700; }
+.skip:focus { top: 10px; }

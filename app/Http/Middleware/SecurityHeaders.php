@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 class SecurityHeaders
@@ -22,14 +23,16 @@ class SecurityHeaders
         }
 
         // Skipped locally (Vite dev server) and on the optional Scramble docs (assets come from a CDN).
-        if (! app()->isLocal() && ! $request->is('docs/api*')) {
+        // Also skipped on file downloads: object-src 'none' stops the browser's PDF viewer in the letter page iframe.
+        if (! app()->isLocal() && ! $request->is('docs/api*') && ! $response instanceof BinaryFileResponse) {
             // Filament and Alpine need inline scripts and eval.
             $response->headers->set('Content-Security-Policy', implode('; ', [
                 "default-src 'self'",
                 "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-                "style-src 'self' 'unsafe-inline'",
+                // Google Fonts serves the library's Cairo font.
+                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
                 "img-src 'self' data: blob: https:",
-                "font-src 'self' data:",
+                "font-src 'self' data: https://fonts.gstatic.com",
                 "connect-src 'self' blob: data:",
                 "worker-src 'self' blob:",
                 "media-src 'self' blob:",
