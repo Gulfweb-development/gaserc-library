@@ -129,7 +129,7 @@ test('lookups in use cannot be deleted', function () {
 describe('attachment file route', function () {
     beforeEach(function () {
         $this->attachment = $this->letter->attachments()->create(['name' => 'تقرير.pdf', 'file_status' => 'ok']);
-        $this->attachment->addMediaFromString('pdf bytes')->usingFileName('report.pdf')->toMediaCollection('file');
+        $this->attachment->addMediaFromString("%PDF-1.4\npdf bytes")->usingFileName('report.pdf')->toMediaCollection('file');
     });
 
     test('streams the file with its original name to permitted admins', function () {
@@ -138,7 +138,7 @@ describe('attachment file route', function () {
         $response->assertOk();
         expect($response->headers->get('content-disposition'))->toStartWith('attachment')
             ->toContain("filename*=utf-8''".rawurlencode('تقرير.pdf'))
-            ->and($response->streamedContent())->toBe('pdf bytes');
+            ->and($response->streamedContent())->toBe("%PDF-1.4\npdf bytes");
     });
 
     test('opens inline by default', function () {
@@ -146,6 +146,16 @@ describe('attachment file route', function () {
 
         $response->assertOk();
         expect($response->headers->get('content-disposition'))->toStartWith('inline');
+    });
+
+    test('always downloads files that could run script', function () {
+        $html = $this->letter->attachments()->create(['name' => 'page.html', 'file_status' => 'ok']);
+        $html->addMediaFromString('<html><script>alert(1)</script></html>')->usingFileName('page.html')->toMediaCollection('file');
+
+        $response = $this->actingAs(superAdmin(), 'admin')->get(route('attachments.file', $html));
+
+        $response->assertOk();
+        expect($response->headers->get('content-disposition'))->toStartWith('attachment');
     });
 
     test('forbids admins without permission', function () {

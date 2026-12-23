@@ -17,7 +17,9 @@ class SafeImage
      */
     public static function apply(BaseFileUpload $upload, bool $allowIco = false): BaseFileUpload
     {
+        // Explicit public disk: these images are shown on the site, while the default disk is private.
         return $upload
+            ->disk('public')
             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', ...($allowIco ? ['image/x-icon', 'image/vnd.microsoft.icon'] : [])])
             ->nestedRecursiveRule('extensions:jpg,jpeg,png,webp'.($allowIco ? ',ico' : ''))
             ->maxSize(1024);

@@ -90,6 +90,11 @@
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
+        "audit": {
+            "ignore": {
+                "PKSA-fzw3-cjhk-3239": "openspout ODS/XLSX reader DoS. We only export (writer); no import reads spreadsheets. Filament 5.12.x still requires openspout ^4, which has no fixed release. Remove once Filament allows a fixed openspout."
+            }
+        },
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true

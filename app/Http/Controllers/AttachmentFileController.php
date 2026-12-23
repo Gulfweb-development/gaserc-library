@@ -10,10 +10,12 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Streams a private attachment file after a permission check.
- * Opens in the browser by default; ?download=1 forces a download. Uses the attachment's original name.
+ * PDFs and images open in the browser by default; ?download=1 forces a download. Uses the attachment's original name.
  */
 class AttachmentFileController extends Controller
 {
+    private const INLINE_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp', 'image/tiff'];
+
     public function __invoke(Request $request, CorrespondenceAttachment $attachment): BinaryFileResponse
     {
         // Panel admins go through the policy; library users need the download permission.
@@ -22,11 +24,14 @@ class AttachmentFileController extends Controller
         $media = $attachment->getFirstMedia('file');
         abort_unless($media, 404);
 
+        // Only types that cannot run script open in the browser; HTML, SVG and the rest always download.
+        $inline = ! $request->boolean('download') && in_array($media->mime_type, self::INLINE_TYPES, true);
+
         return response()->download(
             $media->getPath(),
             $attachment->name ?: $media->file_name,
             ['Content-Type' => $media->mime_type],
-            $request->boolean('download') ? 'attachment' : 'inline',
+            $inline ? 'inline' : 'attachment',
         );
     }
 }

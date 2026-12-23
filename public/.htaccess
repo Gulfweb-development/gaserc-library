@@ -5,6 +5,10 @@
 
     RewriteEngine On
 
+    # Security: index.php is the only PHP file that may be requested directly.
+    RewriteCond %{REQUEST_URI} !^/index\.php$ [NC]
+    RewriteRule \.(php[0-9]*|phtml|phar|pht|phps)(\.|/|$) - [F,NC,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
