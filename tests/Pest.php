@@ -11,7 +11,12 @@
 |
 */
 
-pest()->extend(Tests\TestCase::class)
+use App\Models\Admin;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
+pest()->extend(TestCase::class)
  // ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
     ->in('Feature');
 
@@ -44,4 +49,22 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * Mirrors scripts/migrate.sh: Shield generates the permissions and super_admin gets all of them
+ * (super_admin is a plain role here, not a gate bypass).
+ */
+function superAdmin(array $attributes = []): Admin
+{
+    test()->artisan('shield:generate', ['--all' => true, '--option' => 'permissions', '--panel' => 'admin'])
+        ->assertSuccessful();
+
+    $role = Role::findOrCreate('super_admin', 'admin');
+    $role->syncPermissions(Permission::where('guard_name', 'admin')->get());
+
+    $admin = Admin::factory()->create($attributes);
+    $admin->assignRole($role);
+
+    return $admin;
 }

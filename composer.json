@@ -20,7 +20,10 @@
         "jacobtims/filament-logger": "^1.2",
         "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0",
-        "nnjeim/world": "^2.0"
+        "livewire/volt": "^1.11",
+        "mpdf/mpdf": "^8.3",
+        "nnjeim/world": "^2.0",
+        "shoaib06/filament-version-footer": "1.0"
     },
     "require-dev": {
         "bottelet/translation-checker": "^2.0",
@@ -87,11 +90,21 @@
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
+        "audit": {
+            "ignore": {
+                "PKSA-fzw3-cjhk-3239": "openspout ODS/XLSX reader DoS. We only export (writer); no import reads spreadsheets. Filament 5.12.x still requires openspout ^4, which has no fixed release. Remove once Filament allows a fixed openspout."
+            }
+        },
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "repositories": [{
+        "name": "filament-version-footer",
+        "type": "vcs",
+        "url": "https://github.com/shoaib06/filament-version-footer"
+    }]
 }

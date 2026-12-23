@@ -2,31 +2,18 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasLocalizedName;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AdministrativeCategory extends Model
 {
-    protected $table = 'administrative_category';
+    use HasLocalizedName;
 
-    protected $primaryKey = 'ID';
-
-    public $timestamps = false;
-
-    protected $fillable = [
-        'Name',
-        'Notes',
-    ];
-
-    protected function casts(): array
-    {
-        return [
-            'ID' => 'integer',
-        ];
-    }
+    protected $fillable = ['legacy_id', 'name', 'name_en', 'notes', 'notes_en'];
 
     public function correspondences(): HasMany
     {
-        return $this->hasMany(Correspondence::class, 'Administrative_Category_ID', 'ID');
+        return $this->hasMany(Correspondence::class);
     }
 }

@@ -23,7 +23,9 @@ return new class extends Migration
         });
 
         // Blueprint::binary() makes BLOB (64KB); attachments need LONGBLOB.
-        DB::statement('ALTER TABLE `correspondence_attachements` MODIFY `Attachement_File` LONGBLOB NULL');
+        if (DB::getDriverName() !== 'sqlite') { // SQLite (tests) has no MODIFY and BLOB is unbounded there.
+            DB::statement('ALTER TABLE `correspondence_attachements` MODIFY `Attachement_File` LONGBLOB NULL');
+        }
     }
 
     public function down(): void

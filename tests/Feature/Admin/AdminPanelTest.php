@@ -1,14 +1,24 @@
 <?php
 
+use App\Filament\Auth\Login;
+use App\Filament\Pages\General;
 use App\Filament\Resources\Admins\Pages\CreateAdmin;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Filament\Resources\Users\UserResource;
+use App\Filament\Widgets\CorrespondencesPerMonthChart;
+use App\Filament\Widgets\CorrespondenceStats;
+use App\Filament\Widgets\LatestCorrespondences;
+use App\Filament\Widgets\LibraryUserStats;
+use App\Filament\Widgets\MessageTypeChart;
+use App\Filament\Widgets\TopSearchTerms;
 use App\Models\Admin;
-use App\Filament\Pages\General;
+use App\Models\Unit;
 use App\Models\User;
+use App\Settings\ContactSettings;
 use App\Settings\GeneralSettings;
-use App\Filament\Auth\Login;
+use App\Settings\MailSettings;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Jacobtims\FilamentLogger\Resources\ActivityResource\Pages\ListActivities;
@@ -22,24 +32,6 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     Filament::setCurrentPanel(Filament::getPanel('admin'));
 });
-
-/**
- * Mirrors scripts/migrate.sh: Shield generates the permissions and super_admin gets all of them
- * (super_admin is a plain role here, not a gate bypass).
- */
-function superAdmin(array $attributes = []): Admin
-{
-    test()->artisan('shield:generate', ['--all' => true, '--option' => 'permissions', '--panel' => 'admin'])
-        ->assertSuccessful();
-
-    $role = Role::findOrCreate('super_admin', 'admin');
-    $role->syncPermissions(Permission::where('guard_name', 'admin')->get());
-
-    $admin = Admin::factory()->create($attributes);
-    $admin->assignRole($role);
-
-    return $admin;
-}
 
 test('guests are redirected to the admin login page', function () {
     $this->get('/admin')->assertRedirect('/admin/login');
@@ -85,7 +77,6 @@ test('super admins can open every panel page', function (string $uri) {
     'roles' => '/admin/shield/roles',
     'create role' => '/admin/shield/roles/create',
     'general settings' => '/admin/general',
-    'contact settings' => '/admin/contact',
     'activity logs' => '/admin/activity-logs',
     'log viewer' => '/admin/logs',
 ]);
@@ -138,6 +129,25 @@ test('super admins can edit a user', function () {
     expect($user->refresh()->name)->toBe('Renamed User');
 });
 
+test('new registrations can be approved or rejected and the badge counts pending ones', function () {
+    [$approve, $reject] = User::factory()->count(2)->create();
+    User::factory()->create(['reviewed_at' => now()]);
+
+    expect(UserResource::getNavigationBadge())->toBe('2');
+
+    $this->actingAs(superAdmin(), 'admin');
+    Livewire::test(ListUsers::class)
+        ->callTableAction('approve', $approve, ['access' => User::ACCESS_UNITS, 'unit_ids' => [Unit::create(['name' => 'Research'])->id], 'can_download' => true])
+        ->callTableAction('reject', $reject)
+        ->assertHasNoTableActionErrors();
+
+    expect($approve->fresh())->is_active->toBeTrue()->reviewed_at->not->toBeNull()
+        ->and($approve->fresh())->access->toBe(User::ACCESS_UNITS)->can_download->toBeTrue()
+        ->and($approve->fresh()->accessibleUnits()->count())->toBe(1)
+        ->and($reject->fresh())->is_active->toBeFalse()->reviewed_at->not->toBeNull()
+        ->and(UserResource::getNavigationBadge())->toBeNull();
+});
+
 test('the users table lists and searches users', function () {
     $this->actingAs(superAdmin(), 'admin');
     $users = User::factory()->count(3)->create();
@@ -151,7 +161,7 @@ test('the users table lists and searches users', function () {
 
 test('super admins can create an admin with a role', function () {
     $this->actingAs(superAdmin(), 'admin');
-    $role = Role::findOrCreate('panel_user', 'admin');
+    Role::findOrCreate('editor', 'admin');
 
     Livewire::test(CreateAdmin::class)
         ->fillForm([
@@ -159,12 +169,19 @@ test('super admins can create an admin with a role', function () {
             'email' => 'second@example.com',
             'mobile' => '55443322',
             'password' => 'Secret-Passw0rd',
-            'roles' => [$role->getKey()],
+            'role' => 'editor',
         ])
         ->call('create')
         ->assertHasNoFormErrors();
 
-    expect(Admin::firstWhere('email', 'second@example.com')->hasRole('panel_user'))->toBeTrue();
+    expect(Admin::firstWhere('email', 'second@example.com')->getRoleNames()->all())->toBe(['editor']);
+});
+
+test('the fixed editor and viewer roles cannot be deleted', function () {
+    $this->actingAs(superAdmin(), 'admin');
+
+    expect(auth('admin')->user()->can('delete', Role::findOrCreate('editor', 'admin')))->toBeFalse()
+        ->and(auth('admin')->user()->can('delete', Role::findOrCreate('custom', 'admin')))->toBeTrue();
 });
 
 test('activity log filters can be applied', function () {
@@ -225,4 +242,85 @@ test('saving a settings page is logged with old and new values', function () {
     expect($activity->description)->toStartWith('General settings Updated by')
         ->and($activity->properties['attributes'])->toBe(['website_name' => 'Renamed Site'])
         ->and($activity->properties['old'])->toBe(['website_name' => $previous]);
+});
+
+test('the settings page saves contact and mail tabs and keeps a blank SMTP password', function () {
+    $this->actingAs(superAdmin(), 'admin');
+
+    Livewire::test(General::class)
+        ->fillForm(['contact.email' => 'info@example.com', 'mail.host' => 'smtp.example.com', 'mail.port' => '465', 'mail.password' => 'secret-1'])
+        ->call('save')->assertHasNoFormErrors();
+
+    Livewire::test(General::class)
+        ->assertSchemaStateSet(['mail.password' => null])
+        ->fillForm(['website_name_ar' => 'المكتبة'])
+        ->call('save')->assertHasNoFormErrors();
+
+    $mail = app(MailSettings::class)->refresh();
+    expect(app(ContactSettings::class)->refresh()->email)->toBe('info@example.com')
+        ->and($mail->port)->toBe(465)
+        ->and($mail->password)->toBe('secret-1')
+        ->and(setting('general.website_name_ar'))->toBe('المكتبة');
+
+    $mail->apply();
+    expect(config('mail.default'))->toBe('smtp')->and(config('mail.mailers.smtp.host'))->toBe('smtp.example.com');
+});
+
+test('the dashboard shows the library widgets', function () {
+    $this->actingAs(superAdmin(), 'admin')->get('/admin')->assertOk()
+        ->assertSeeLivewire(CorrespondenceStats::class)
+        ->assertSeeLivewire(LibraryUserStats::class)
+        ->assertSeeLivewire(LatestCorrespondences::class);
+});
+
+test('each dashboard widget renders', function (string $widget) {
+    $this->actingAs(superAdmin(), 'admin');
+    Livewire::test($widget)->assertOk();
+})->with([
+    CorrespondenceStats::class,
+    LibraryUserStats::class,
+    CorrespondencesPerMonthChart::class,
+    MessageTypeChart::class,
+    TopSearchTerms::class,
+    LatestCorrespondences::class,
+]);
+
+test('seo settings drive robots.txt and the page meta tags', function () {
+    $this->actingAs(superAdmin(), 'admin');
+
+    $this->get('/robots.txt')->assertOk()->assertSee('Disallow: /admin');
+
+    Livewire::test(General::class)
+        ->fillForm(['seo.allow_indexing' => false, 'seo.google_site_verification' => 'abc123'])
+        ->call('save')->assertHasNoFormErrors();
+
+    $this->get('/robots.txt')->assertSee("Disallow: /\n", false);
+    $this->get('/')->assertSee('<meta name="robots" content="noindex, nofollow">', false)
+        ->assertSee('<meta name="google-site-verification" content="abc123">', false);
+});
+
+test('the sidebar links to the public website in a new tab', function () {
+    $this->actingAs(superAdmin(), 'admin')->get('/admin')->assertOk()
+        ->assertSee('View website')->assertSee(route('home'), false);
+});
+
+test('extra robots rules and custom head/body code reach the public site', function () {
+    $this->actingAs(superAdmin(), 'admin');
+
+    Livewire::test(General::class)
+        ->fillForm(['seo.robots_extra' => 'Sitemap: https://example.com/sitemap.xml', 'seo.head_code' => '<script>window.pixel=1</script>', 'seo.body_code' => '<noscript>px</noscript>'])
+        ->call('save')->assertHasNoFormErrors();
+
+    $this->get('/robots.txt')->assertSee('Sitemap: https://example.com/sitemap.xml');
+    $this->get('/')->assertSee('<script>window.pixel=1</script>', false)->assertSee('<noscript>px</noscript>', false);
+});
+
+test('only super admins see the custom code fields', function () {
+    $staff = Admin::factory()->create();
+    $staff->assignRole(Role::firstOrCreate(['name' => 'seo-staff', 'guard_name' => 'admin'])->givePermissionTo(
+        Permission::firstOrCreate(['name' => 'View:General', 'guard_name' => 'admin'])
+    ));
+
+    $this->actingAs($staff, 'admin');
+    Livewire::test(General::class)->assertFormFieldHidden('seo.head_code')->assertFormFieldHidden('seo.body_code');
 });

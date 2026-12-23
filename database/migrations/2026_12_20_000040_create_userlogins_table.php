@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('UserId', 128);
             $table->string('IdentityUser_Id', 128)->nullable();
             $table->primary(['LoginProvider', 'ProviderKey', 'UserId']);
-            $table->index('IdentityUser_Id', 'IX_IdentityUser_Id');
+            $table->index('IdentityUser_Id', 'IX_UserLogins_IdentityUser_Id');
             $table->foreign('IdentityUser_Id', 'FK_UserLogins_Users_IdentityUser_Id')->references('UserId')->on('legacy_users');
         });
     }

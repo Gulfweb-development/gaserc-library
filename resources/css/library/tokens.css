@@ -1,0 +1,36 @@
+/* Design tokens: navy, gold and sand (Institutional look). */
+:root {
+    --navy: #0B1F3A; --navy-2: #081730; --blue: #1A55A8; --focus: #1F5FBF;
+    --gold: #BA9336; --gold-l: #E3C77F; --gold-ink: #8A6A1E;
+    --sand: #F3EDDF; --sand-2: #ECE3CF; --sand-line: #E4D7BC;
+    --paper: #F3F6FA; --line: #DCE4EF; --ink: #33425C; --muted: #51607A;
+    --danger: #B3261E; --teal: #0E7C7B; --teal-soft: #E6F2F1;
+
+    /* text-safe tints (AA on their own soft backgrounds) */
+    --teal-ink: #0A6261; --blue-soft: #E7EFF9; --gold-soft: #F8F1DE; --gold-deep: #6E5313;
+    --control-line: #8492A8;
+
+    --r-sm: 12px; --r-lg: 22px; --r-pill: 999px;
+    --shadow: 0 1px 2px rgba(11, 31, 58, .05), 0 10px 28px -12px rgba(11, 31, 58, .16);
+    --shadow-lg: 0 24px 60px -20px rgba(11, 31, 58, .35);
+
+    --hdr: 132px;     /* header at rest */
+    --hdr-sm: 84px;   /* compact header after scrolling */
+    --wrap: 1240px; --gut: clamp(16px, 3vw, 32px);
+
+    --bg: var(--sand); --surface: #fff; --rule: var(--sand-line);
+    --in-bg: var(--gold-soft); --in-ink: var(--gold-deep);
+    --out-bg: var(--blue-soft); --out-ink: var(--blue);
+
+    /* eight-point star lattice, one path per tile */
+    --lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 64 64'%3E%3Cpath d='M64 32 54.6 41.4V54.6H41.4L32 64 22.6 54.6H9.4V41.4L0 32 9.4 22.6V9.4H22.6L32 0 41.4 9.4H54.6V22.6Z' fill='none' stroke='%23E3C77F'/%3E%3C/svg%3E");
+    color-scheme: light;
+}
+
+@media (max-width: 1219px) {
+    :root { --hdr: 104px; --hdr-sm: 76px; }
+}
+
+@media (max-width: 760px) {
+    :root { --hdr: 88px; --hdr-sm: 68px; }
+}
