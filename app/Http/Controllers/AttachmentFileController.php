@@ -23,7 +23,7 @@ class AttachmentFileController extends Controller
         Gate::authorize($admin ? 'view' : 'readCorrespondence', $admin ? $attachment : $attachment->correspondence);
 
         $media = $attachment->getFirstMedia('file');
-        abort_unless($media, 404);
+        abort_unless($media && is_file($media->getPath()), 404);
 
         // Only types that cannot run script open in the browser; HTML, SVG and the rest always download.
         $inline = ! $request->boolean('download') && in_array($media->mime_type, self::INLINE_TYPES, true);
