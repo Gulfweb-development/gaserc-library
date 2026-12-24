@@ -89,20 +89,7 @@ new class extends Component
             <header class="d-head">
                 <div class="d-ref"><span class="ref num">{{ $letter->code }}</span><x-library.badge :letter="$letter" /></div>
                 <h1>{{ $letter->localized('subject') }}</h1>
-                {{-- Clipboard API exists only on HTTPS/localhost; execCommand covers plain HTTP. --}}
-                <div class="d-acts" x-data="{ copy(text) {
-                    if (navigator.clipboard) return navigator.clipboard.writeText(text);
-                    const t = document.createElement('textarea');
-                    t.value = text; t.readOnly = true; t.style.position = 'fixed'; t.style.opacity = '0';
-                    document.body.append(t); t.select();
-                    const ok = document.execCommand('copy');
-                    t.remove();
-                    return ok ? Promise.resolve() : Promise.reject();
-                } }">
-                    <button type="button" class="btn btn-navy"
-                        @click="copy(@js($letter->code)).then(() => $dispatch('show-toast', { message: @js(__('Copied :n', ['n' => $letter->code])) }), () => $dispatch('show-toast', { message: @js(__('Copying was blocked. The number is :n', ['n' => $letter->code])) }))">
-                        <x-library.icon name="copy" />{{ __('Copy number') }}
-                    </button>
+                <div class="d-acts">
                     <button type="button" class="btn btn-line" wire:click="toggleSave({{ $letter->id }})" aria-pressed="{{ $saved ? 'true' : 'false' }}">
                         <x-library.icon name="mark" />{{ $saved ? __('Saved') : __('Save letter') }}
                     </button>

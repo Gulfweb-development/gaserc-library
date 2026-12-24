@@ -16,7 +16,6 @@
         'filter' => '<path d="M4 7h16M7 12h10M10 17h4"/>',
         'menu' => '<path d="M4 7h16M4 12h16M4 17h16"/>',
         'globe' => '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/>',
-        'copy' => '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
         'dl' => '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
         'print' => '<path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/>',
         'plus' => '<path d="M12 5v14M5 12h14"/>',
