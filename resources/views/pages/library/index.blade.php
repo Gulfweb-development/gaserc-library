@@ -5,13 +5,14 @@ use App\Models\Correspondence;
 use App\Models\GeneralCategory;
 use App\Models\MessageType;
 use App\Models\SchoolYear;
+use App\Models\Unit;
 use App\Models\User;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
 
-// Public list: only the public fields (code, subject, date, direction, category, year) are shown or searched.
+// Public list: only the public fields (code, subject, date, direction, category, year, units) are shown or searched.
 new class extends Component
 {
     use SavesLetters, WithPagination;
@@ -25,6 +26,9 @@ new class extends Component
 
     #[Url]
     public ?int $category = null;
+
+    #[Url]
+    public ?int $unit = null;
 
     #[Url]
     public ?int $year = null;
@@ -63,7 +67,7 @@ new class extends Component
 
     public function clearFilters(bool $withSearch = false): void
     {
-        $this->reset(['direction', 'category', 'year', 'mine', 'from', 'to', ...($withSearch ? ['search'] : [])]);
+        $this->reset(['direction', 'category', 'unit', 'year', 'mine', 'from', 'to', ...($withSearch ? ['search'] : [])]);
         $this->resetPage();
     }
 
@@ -82,6 +86,7 @@ new class extends Component
                 ->orWhere('barcode', 'like', "%{$term}%")))
             ->when($this->direction, fn ($q, $id) => $q->where('message_type_id', $id))
             ->when($this->category, fn ($q, $id) => $q->where('general_category_id', $id))
+            ->when($this->unit, fn ($q, $id) => $q->whereHas('units', fn ($u) => $u->whereKey($id)))
             ->when($this->year, fn ($q, $id) => $q->where('school_year_id', $id))
             ->when($this->mine && $this->limitedUser(), fn ($q) => $q->visibleTo($this->limitedUser()))
             ->when($date($this->from), fn ($q, $d) => $q->whereDate('message_date', '>=', $d))
@@ -107,6 +112,8 @@ new class extends Component
         $categories = GeneralCategory::orderBy('name')->get();
         $years = SchoolYear::orderByDesc('name')->get()->pluck('label', 'id');
         $categoryLabel = $categories->firstWhere('id', $this->category)?->label;
+        $units = Unit::withCount('correspondences')->orderBy('name')->get();
+        $unitLabel = $units->firstWhere('id', $this->unit)?->label;
 
         return [
             'total' => $counts->sum(),
@@ -114,10 +121,12 @@ new class extends Component
             'in' => $directions->firstWhere('name', 'وارد')?->id,
             'categoryOptions' => $categories->map(fn ($c) => ['id' => $c->id, 'label' => $c->label, 'n' => $counts[$c->id] ?? 0])->values(),
             'categoryLabel' => $categoryLabel,
+            'unitOptions' => $units->map(fn ($u) => ['id' => $u->id, 'label' => $u->label, 'n' => $u->correspondences_count])->values(),
             'years' => $years,
             'active' => array_filter([
                 'direction' => $this->direction ? ($directions->firstWhere('id', $this->direction)?->name === 'صادر' ? __('Outgoing') : __('Incoming')) : null,
                 'category' => $categoryLabel,
+                'unit' => $unitLabel,
                 'year' => $years[$this->year] ?? null,
                 'mine' => $this->mine && $this->limitedUser() ? __('My units') : null,
                 'from' => $this->from ? __('From date').' '.$this->from : null,
@@ -131,7 +140,7 @@ new class extends Component
     $letters = $this->letters;
     $saved = $this->savedIds;
     $plain = ! $active && ! trim($search);
-    $loadingTargets = 'search,direction,mine,category,year,from,to,sort,view,gotoPage,nextPage,previousPage,clearFilters,removeFilter';
+    $loadingTargets = 'search,direction,mine,category,unit,year,from,to,sort,view,gotoPage,nextPage,previousPage,clearFilters,removeFilter';
 @endphp
 
 <div x-data="{ sheet: false }" @keydown.escape.window="sheet = false">
@@ -189,26 +198,11 @@ new class extends Component
                     </fieldset>
                 @endif
 
-                {{-- searchable category select (ARIA combobox); see resources/js/app.js "combo" --}}
-                <div class="combo" x-data="combo(@js($categoryOptions), @js(__('All categories')), {{ $total }})" x-modelable="value" wire:model.live="category"
-                    @click.outside="close()">
-                    <label class="lbl" for="f-cat">{{ __('General category') }}</label>
-                    <div class="pick">
-                        <input class="ctl" id="f-cat" role="combobox" autocomplete="off" aria-controls="cat-list" aria-autocomplete="list"
-                            :aria-expanded="open" :aria-activedescendant="active >= 0 ? 'co-' + active : null"
-                            placeholder="{{ __('All categories') }}" x-model="query" @focus="show()" @click="show()" @input="show(true)"
-                            @keydown.down.prevent="move(1)" @keydown.up.prevent="move(-1)" @keydown.enter.prevent="pick(active)" @keydown.escape.stop="close()">
-                        <x-library.icon name="down" class="chev" />
-                        <ul class="combo-list" id="cat-list" role="listbox" aria-label="{{ __('General category') }}" x-show="open" x-cloak>
-                            <template x-for="(o, i) in results" :key="o.id ?? 'all'">
-                                <li role="option" :id="'co-' + i" :class="{ act: i === active }" :aria-selected="o.id === value" @mousedown.prevent="pick(i)">
-                                    <span x-text="o.label"></span><small class="num" x-text="o.n"></small>
-                                </li>
-                            </template>
-                            <li class="none" x-show="!results.length">{{ __('No matching category') }}</li>
-                        </ul>
-                    </div>
-                </div>
+                <x-library.combo id="f-cat" wire:model.live="category" :label="__('General category')" :all="__('All categories')"
+                    :options="$categoryOptions" :total="$total" :none="__('No matching category')" />
+
+                <x-library.combo id="f-unit" wire:model.live="unit" :label="__('Unit')" :all="__('All units')"
+                    :options="$unitOptions" :total="$total" :none="__('No matching unit')" />
 
                 <div>
                     <label class="lbl" for="f-year">{{ __('School year') }}</label>

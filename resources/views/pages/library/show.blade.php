@@ -28,7 +28,7 @@ new class extends Component
 
     public function with(): array
     {
-        $letter = $this->correspondence->load(['messageType', 'generalCategory', 'schoolYear']);
+        $letter = $this->correspondence->load(['messageType', 'generalCategory', 'schoolYear', 'units']);
         $full = Gate::allows('readCorrespondence', $letter);
         $user = auth('user')->user();
         $attachments = $full ? $letter->attachments()->with('media')->get() : collect();
@@ -121,6 +121,7 @@ new class extends Component
                     {!! $row('General category', $letter->generalCategory?->label) !!}
                     {!! $row('School year', $letter->schoolYear?->label) !!}
                     {!! $row('Date', $letter->message_date?->translatedFormat('j F Y')) !!}
+                    {!! $row('Units', $letter->units->pluck('label')->join('، ')) !!}
                     @if ($full)
                         {!! $row('Barcode', $letter->barcode ? '<span class="num">'.e($letter->barcode).'</span>' : null, true) !!}
                         {!! $row('From', $out ? $center : $side) !!}
@@ -129,7 +130,6 @@ new class extends Component
                         {!! $row('Program', $letter->program?->label) !!}
                         {!! $row('Financial category', $letter->financialCategory?->label) !!}
                         {!! $row('Administrative category', $letter->administrativeCategory?->label) !!}
-                        {!! $row('Units', $letter->units->pluck('label')->join('، ')) !!}
                     @endif
                 </dl>
                 <p style="margin-top:16px"><a class="btn btn-text" href="{{ $contact }}"><x-library.icon name="mail" />{{ __('Questions about this letter? Contact us') }}</a></p>

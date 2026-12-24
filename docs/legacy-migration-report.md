@@ -69,7 +69,7 @@ Tests: 105 passing (`php artisan test`).
 
 | Decision | Detail |
 |---|---|
-| Public fields | Number, subject, date, direction, general category, school year. Public search covers number, subject and barcode only, so hidden fields can't be probed. |
+| Public fields | Number, subject, date, direction, general category, school year, units (made public 2026-12-24 so everyone can filter the list by unit). Public search covers number, subject and barcode only, so hidden fields can't be probed. |
 | Staff fields | Also sender/recipient, country, program, financial and administrative category, units, thread and files. |
 | Accounts | Anyone can register, but new accounts have no role and see public details only. An admin grants the `staff` role (view details + download files), and optional unit/category limits, on the admin **Users** page. |
 | Login and registration | Rate-limited: 5 failed logins per email and IP; 5 registrations per IP per hour. |

@@ -49,6 +49,15 @@ test('guests can browse and search the public list', function () {
         ->assertDontSee('Bank transfer');
 });
 
+test('anyone can filter the list by unit and see a letter\'s units', function () {
+    Volt::test('library.index')
+        ->set('unit', $this->finance->id)
+        ->assertSee('Bank transfer')
+        ->assertDontSee('Board meeting');
+
+    $this->get(route('letters.show', $this->letter))->assertSee('Research');
+});
+
 test('the public search does not match hidden fields', function () {
     Volt::test('library.index')->set('search', 'Ministry')->assertDontSee('Board meeting');
 });
