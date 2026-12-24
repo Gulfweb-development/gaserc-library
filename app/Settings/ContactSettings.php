@@ -37,6 +37,6 @@ class ContactSettings extends Settings
 
     public static function split(?string $text): array
     {
-        return array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $text))));
+        return array_values(array_filter(array_map('trim', preg_split('/\R/u',(string) $text))));
     }
 }
