@@ -175,7 +175,7 @@ new class extends Component
             </div>
 
             <section class="viewer" aria-label="{{ __('Preview') }}" x-data="{ z: 1 }">
-                @if ($canDownload && $media)
+                @if ($full && $media)
                     @php($isImage = str_starts_with($media->mime_type, 'image/'))
                     <div class="v-bar on-navy">
                         <span class="nm">{{ $current->localized('name') }}</span>
@@ -185,7 +185,9 @@ new class extends Component
                             <button type="button" class="icon-btn" @click="z = Math.min(2, +(z + .2).toFixed(1))" aria-label="{{ __('Zoom in') }}"><x-library.icon name="plus" /></button>
                         @endif
                         <a class="icon-btn" href="{{ route('library.file', $current) }}" target="_blank" rel="noopener" aria-label="{{ __('Open in a new tab') }}" title="{{ __('Open in a new tab') }}"><x-library.icon name="open" /></a>
-                        <a class="icon-btn" href="{{ route('library.file', [$current, 'download' => 1]) }}" aria-label="{{ __('Download') }}" title="{{ __('Download') }}"><x-library.icon name="dl" /></a>
+                        @if ($canDownload)
+                            <a class="icon-btn" href="{{ route('library.file', [$current, 'download' => 1]) }}" aria-label="{{ __('Download') }}" title="{{ __('Download') }}"><x-library.icon name="dl" /></a>
+                        @endif
                     </div>
                     <div class="v-stage {{ $isImage ? '' : 'pdf' }}" tabindex="0" :style="{ '--z': z }" wire:key="stage-{{ $current->id }}">
                         @if ($isImage)
@@ -194,7 +196,11 @@ new class extends Component
                             <iframe src="{{ route('library.file', $current) }}#view=FitH" title="{{ $current->localized('name') }}"></iframe>
                         @else
                             <x-library.empty-state :title="__('No preview for this file type')">
-                                <a class="btn btn-navy" href="{{ route('library.file', [$current, 'download' => 1]) }}"><x-library.icon name="dl" />{{ __('Download') }}</a>
+                                @if ($canDownload)
+                                    <a class="btn btn-navy" href="{{ route('library.file', [$current, 'download' => 1]) }}"><x-library.icon name="dl" />{{ __('Download') }}</a>
+                                @else
+                                    <a class="btn btn-navy" href="{{ $contact }}"><x-library.icon name="mail" />{{ __('Contact us') }}</a>
+                                @endif
                             </x-library.empty-state>
                         @endif
                     </div>
@@ -214,10 +220,6 @@ new class extends Component
                                         <a class="btn btn-navy" href="{{ $contact }}"><x-library.icon name="mail" />{{ __('Contact us') }}</a>
                                     </x-library.empty-state>
                                 @endguest
-                            @elseif (! $canDownload && $attachments->isNotEmpty())
-                                <x-library.empty-state :title="__('No download permission')">
-                                    <a class="btn btn-navy" href="{{ $contact }}"><x-library.icon name="mail" />{{ __('Contact us') }}</a>
-                                </x-library.empty-state>
                             @elseif ($current && ! $media)
                                 <x-library.empty-state :title="__('File missing')" />
                             @endif

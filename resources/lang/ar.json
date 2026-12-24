@@ -17,6 +17,8 @@
     "Email": "بريد إلكتروني",
     "Mobile": "متحرك",
     "Password": "كلمة المرور",
+    "New password": "كلمة مرور جديدة",
+    "Leave empty to keep the current password.": "اتركه فارغًا للإبقاء على كلمة المرور الحالية.",
     "Whatsapp": "واتس اب",
     "Address": "عنوان",
     "Settings": "إعدادات",

@@ -4,7 +4,6 @@
     $links = [
         [route('home'), __('Letters'),request()->routeIs('home', 'letters.*')],
         ['https://gaserc.org/', __('Main site'), false],
-        ['https://gaserc.portal.medad.com/ar', __('Library'), false],
         ['https://gaserc.org/contact-us', __('Contact us'), false],
     ];
 @endphp

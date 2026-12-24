@@ -3,6 +3,7 @@
 use App\Filament\Auth\Login;
 use App\Filament\Pages\General;
 use App\Filament\Resources\Admins\Pages\CreateAdmin;
+use App\Filament\Resources\Admins\Pages\EditAdmin;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
@@ -21,6 +22,7 @@ use App\Settings\GeneralSettings;
 use App\Settings\MailSettings;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Jacobtims\FilamentLogger\Resources\ActivityResource\Pages\ListActivities;
 use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
@@ -127,6 +129,33 @@ test('super admins can edit a user', function () {
         ->assertHasNoFormErrors();
 
     expect($user->refresh()->name)->toBe('Renamed User');
+});
+
+test('super admins can reset a user or admin password, and blank keeps it', function () {
+    $this->actingAs(superAdmin(), 'admin');
+    $user = User::factory()->create(['password' => 'Old@123456']);
+    $admin = Admin::factory()->create(['password' => 'Old@123456'])->assignRole(Role::findOrCreate('editor', 'admin'));
+
+    Livewire::test(EditUser::class, ['record' => $user->getRouteKey()])
+        ->fillForm(['password' => 'New@Pass12345'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+    Livewire::test(EditAdmin::class, ['record' => $admin->getRouteKey()])
+        ->fillForm(['name' => 'Renamed'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(Hash::check('New@Pass12345', $user->refresh()->password))->toBeTrue()
+        ->and(Hash::check('Old@123456', $admin->refresh()->password))->toBeTrue();
+});
+
+test('non super admins cannot see the password reset field', function () {
+    $editor = Admin::factory()->create();
+    $editor->givePermissionTo(Permission::findOrCreate('Update:User', 'admin'), Permission::findOrCreate('View:User', 'admin'), Permission::findOrCreate('ViewAny:User', 'admin'));
+    $this->actingAs($editor, 'admin');
+
+    Livewire::test(EditUser::class, ['record' => User::factory()->create()->getRouteKey()])
+        ->assertFormFieldHidden('password');
 });
 
 test('new registrations can be approved or rejected and the badge counts pending ones', function () {

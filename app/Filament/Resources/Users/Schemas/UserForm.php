@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\Schemas;
 
 use App\Support\SafeImage;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -31,9 +32,14 @@ class UserForm
                         TextInput::make('password')
                             ->password()
                             ->revealable()
-                            ->required()
+                            ->autocomplete('new-password')
                             ->rule(Password::default())
-                            ->visibleOn('create'),
+                            // Edit = super admin password reset; blank keeps the current one.
+                            ->required(fn (string $operation): bool => $operation === 'create')
+                            ->dehydrated(fn (?string $state): bool => filled($state))
+                            ->label(fn (string $operation): string => $operation === 'create' ? __('Password') : __('New password'))
+                            ->helperText(fn (string $operation): ?string => $operation === 'edit' ? __('Leave empty to keep the current password.') : null)
+                            ->visible(fn (string $operation): bool => $operation === 'create' || (bool) Filament::auth()->user()?->isSuperAdmin()),
                         Toggle::make('is_active')
                             ->label('Active')
                             ->helperText(__('Disabled users cannot log in to the library.'))

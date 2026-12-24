@@ -92,13 +92,16 @@ test('staff limited to a unit see other letters as public only', function () {
     $this->get(route('library.file', $this->attachment))->assertForbidden();
 });
 
-test('details permission without download permission shows no file links', function () {
+test('details permission without download permission can view files but not download them', function () {
+    $this->attachment->getFirstMedia('file')->update(['mime_type' => 'application/pdf']);
     $this->actingAs(staff(download: false), 'user');
 
     $this->get(route('letters.show', $this->letter))
         ->assertSee('Ministry of Education')
-        ->assertDontSee(route('library.file', $this->attachment));
-    $this->get(route('library.file', $this->attachment))->assertForbidden();
+        ->assertSee(route('library.file', $this->attachment))
+        ->assertDontSee(route('library.file', [$this->attachment, 'download' => 1]));
+    $this->get(route('library.file', $this->attachment))->assertOk()->assertHeader('Content-Disposition', 'inline; filename=minutes.pdf');
+    $this->get(route('library.file', [$this->attachment, 'download' => 1]))->assertForbidden();
 });
 
 test('guests are sent to the library login for files', function () {

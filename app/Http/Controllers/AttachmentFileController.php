@@ -18,14 +18,20 @@ class AttachmentFileController extends Controller
 
     public function __invoke(Request $request, CorrespondenceAttachment $attachment): BinaryFileResponse
     {
-        // Panel admins go through the policy; library users need the download permission.
-        Gate::authorize($request->user() instanceof Admin ? 'view' : 'downloadCorrespondenceFile', $attachment);
+        // Panel admins go through the policy; library users with full details may view in the browser.
+        $admin = $request->user() instanceof Admin;
+        Gate::authorize($admin ? 'view' : 'readCorrespondence', $admin ? $attachment : $attachment->correspondence);
 
         $media = $attachment->getFirstMedia('file');
         abort_unless($media, 404);
 
         // Only types that cannot run script open in the browser; HTML, SVG and the rest always download.
         $inline = ! $request->boolean('download') && in_array($media->mime_type, self::INLINE_TYPES, true);
+
+        // Saving the file needs the download permission.
+        if (! $admin && ! $inline) {
+            Gate::authorize('downloadCorrespondenceFile', $attachment);
+        }
 
         return response()->download(
             $media->getPath(),
