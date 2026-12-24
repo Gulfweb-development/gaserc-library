@@ -99,7 +99,8 @@ test('details permission without download permission can view files but not down
     $this->get(route('letters.show', $this->letter))
         ->assertSee('Ministry of Education')
         ->assertSee(route('library.file', $this->attachment))
-        ->assertDontSee(route('library.file', [$this->attachment, 'download' => 1]));
+        ->assertDontSee(route('library.file', [$this->attachment, 'download' => 1]))
+        ->assertSee('#view=FitH&amp;toolbar=0', false);
     $this->get(route('library.file', $this->attachment))->assertOk()->assertHeader('Content-Disposition', 'inline; filename=minutes.pdf');
     $this->get(route('library.file', [$this->attachment, 'download' => 1]))->assertForbidden();
 });

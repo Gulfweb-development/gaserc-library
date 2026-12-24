@@ -193,7 +193,7 @@ new class extends Component
                         @if ($isImage)
                             <img src="{{ route('library.file', $current) }}" alt="{{ $current->localized('name') }}">
                         @elseif ($media->mime_type === 'application/pdf')
-                            <iframe src="{{ route('library.file', $current) }}#view=FitH" title="{{ $current->localized('name') }}"></iframe>
+                            <iframe src="{{ route('library.file', $current) }}#view=FitH{{ $canDownload ? '' : '&toolbar=0' }}" title="{{ $current->localized('name') }}"></iframe>
                         @else
                             <x-library.empty-state :title="__('No preview for this file type')">
                                 @if ($canDownload)
