@@ -26,7 +26,7 @@ class CorrespondenceForm
         return $schema->components([
             Section::make(__('Letter'))
                 ->description(__('The details written on the letter. Fields marked * are required.'))
-                ->icon('heroicon-o-envelope')->columns(['default' => 1, 'md' => 2, 'xl' => 4])->columnSpanFull()
+                ->icon('heroicon-o-envelope')->columns(['default' => 1, 'md' => 2, 'xl' => 4])->columnSpanFull()->collapsible()
                 ->components([
                     TextInput::make('code')->required()->maxLength(100)->unique(ignoreRecord: true)
                         ->autofocus()->placeholder(__('e.g. 913')),
@@ -48,7 +48,7 @@ class CorrespondenceForm
                 ]),
             Section::make(__('Classification'))
                 ->description(__('Optional. Helps people find this letter later.'))
-                ->icon('heroicon-o-tag')->columns(['default' => 1, 'md' => 2])->columnSpanFull()
+                ->icon('heroicon-o-tag')->columns(['default' => 1, 'md' => 2])->columnSpanFull()->collapsible()->collapsed()
                 ->components([
                     Select::make('general_category_id')->relationship('generalCategory', 'name')->searchable()->preload(),
                     Select::make('correspondence_country_id')->relationship('country', 'name')->label('Country / party')->searchable()->preload(),
@@ -69,7 +69,7 @@ class CorrespondenceForm
             Section::make(__('Thread'))
                 ->description(__('If this letter answers an earlier one, pick it here.'))
                 ->icon('heroicon-o-arrow-uturn-left')->columnSpanFull()
-                ->collapsible()->collapsed(fn (?Correspondence $record) => blank($record?->parent_id))
+                ->collapsible()->collapsed()
                 ->components([
                     Select::make('parent_id')
                         ->label('Reply to')
