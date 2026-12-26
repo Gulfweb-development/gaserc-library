@@ -279,5 +279,13 @@
     "Viewer": "مشاهد",
     "Everything, including admins, library users, settings and logs.": "كل الصلاحيات، بما فيها المسؤولون ومستخدمو المكتبة والإعدادات والسجلات.",
     "Add and edit letters.": "إضافة المراسلات وتعديلها.",
-    "Read letters only.": "قراءة المراسلات فقط."
+    "Read letters only.": "قراءة المراسلات فقط.",
+    "The details written on the letter. Fields marked * are required.": "بيانات المراسلة كما وردت فيها. الحقول المعلّمة بـ * مطلوبة.",
+    "e.g. 913": "مثال: 913",
+    "Optional. Arabic is shown when left empty.": "اختياري. يُعرض النص العربي إذا تُرك فارغاً.",
+    "Optional. Helps people find this letter later.": "اختياري. يسهّل العثور على المراسلة لاحقاً.",
+    "Pick a school year first to shorten this list.": "اختر الدورة أولاً لتقصير هذه القائمة.",
+    "Admins limited to units see only letters of their units.": "المسؤولون المقيّدون بوحدات يرون مراسلات وحداتهم فقط.",
+    "If this letter answers an earlier one, pick it here.": "إذا كانت هذه المراسلة رداً على مراسلة سابقة، اخترها هنا.",
+    "Search by code or subject": "ابحث بالرقم أو الموضوع"
 }
